@@ -1,0 +1,777 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global Safety Net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Core Primitives
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isBootstrappedAdmin() {
+      return isSignedIn() &&
+             'email' in request.auth.token &&
+             request.auth.token.email == 'agootooz@gmail.com' &&
+             'email_verified' in request.auth.token &&
+             request.auth.token.email_verified == true;
+    }
+
+    function isAdmin() {
+      return isBootstrappedAdmin() ||
+             (isSignedIn() && exists(/databases/$(database)/documents/admins/$(request.auth.uid)));
+    }
+
+    function isValidUserAccount(data) {
+      return data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128 &&
+             data.fullName is string && data.fullName.size() >= 2 && data.fullName.size() <= 80 &&
+             (!('email' in data) || (data.email is string && data.email.size() <= 120)) &&
+             (!('phoneNumber' in data) || (data.phoneNumber is string && data.phoneNumber.size() <= 24)) &&
+             data.preferredLanguage in ['en', 'sw'] &&
+             data.activeRole is string && data.activeRole.size() <= 32 &&
+             data.approvedRoles is list && data.approvedRoles.size() >= 1 && data.approvedRoles.size() <= 12 &&
+             data.approvedRoles[0] is string &&
+             (!('requestedRoles' in data) || (data.requestedRoles is list && data.requestedRoles.size() <= 12 && (data.requestedRoles.size() == 0 || data.requestedRoles[0] is string))) &&
+             data.accountStatus in ['active', 'pending_verification', 'suspended'] &&
+             (!('city' in data) || (data.city is string && data.city.size() <= 60)) &&
+             data.consentAccepted is bool;
+    }
+
+    function isValidRiderProfile(data) {
+      return data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128 &&
+             data.fullName is string && data.fullName.size() >= 2 && data.fullName.size() <= 80 &&
+             data.phoneNumber is string && data.phoneNumber.size() >= 7 && data.phoneNumber.size() <= 24 &&
+             data.vehicleType in ['boda', 'car', 'van'] &&
+             data.plateNumber is string && data.plateNumber.size() >= 3 && data.plateNumber.size() <= 20 &&
+             (!('vehicleModel' in data) || (data.vehicleModel is string && data.vehicleModel.size() <= 60)) &&
+             (!('nationalIdNumber' in data) || (data.nationalIdNumber is string && data.nationalIdNumber.size() <= 30)) &&
+             (!('drivingLicenceNumber' in data) || (data.drivingLicenceNumber is string && data.drivingLicenceNumber.size() <= 30)) &&
+             (!('insurancePolicy' in data) || (data.insurancePolicy is string && data.insurancePolicy.size() <= 40)) &&
+             (!('nextOfKinName' in data) || (data.nextOfKinName is string && data.nextOfKinName.size() <= 80)) &&
+             (!('nextOfKinPhone' in data) || (data.nextOfKinPhone is string && data.nextOfKinPhone.size() <= 24)) &&
+             (!('mpesaPayoutPhone' in data) || (data.mpesaPayoutPhone is string && data.mpesaPayoutPhone.size() <= 24)) &&
+             data.onboardingStatus in ['pending', 'approved', 'rejected', 'suspended'] &&
+             data.online is bool &&
+             (!('currentZone' in data) || (data.currentZone is string && data.currentZone.size() <= 60)) &&
+             (!('rating' in data) || (data.rating is number && data.rating >= 0 && data.rating <= 5)) &&
+             (!('completedTrips' in data) || (data.completedTrips is int && data.completedTrips >= 0));
+    }
+
+    function isValidMerchant(data) {
+      return data.ownerId is string && data.ownerId.size() >= 1 && data.ownerId.size() <= 128 &&
+             data.businessName is string && data.businessName.size() >= 2 && data.businessName.size() <= 100 &&
+             data.merchantType in ['restaurant', 'supermarket', 'grocery', 'retail', 'pharmacy'] &&
+             (!('category' in data) || (data.category is string && data.category.size() <= 50)) &&
+             data.zone is string && data.zone.size() >= 2 && data.zone.size() <= 60 &&
+             (!('openingHours' in data) || (data.openingHours is string && data.openingHours.size() <= 60)) &&
+             data.deliveryFeeKes is int && data.deliveryFeeKes >= 0 && data.deliveryFeeKes <= 5000 &&
+             data.etaMinutes is int && data.etaMinutes >= 5 && data.etaMinutes <= 180 &&
+             (!('rating' in data) || (data.rating is number && data.rating >= 0 && data.rating <= 5)) &&
+             data.storeOpen is bool &&
+             data.verificationStatus in ['pending', 'approved', 'suspended'] &&
+             (!('commissionRatePct' in data) || (data.commissionRatePct is number && data.commissionRatePct >= 0 && data.commissionRatePct <= 50));
+    }
+
+    function isValidCatalogProduct(data) {
+      return data.merchantId is string && data.merchantId.size() >= 1 && data.merchantId.size() <= 128 &&
+             data.ownerId is string && data.ownerId.size() >= 1 && data.ownerId.size() <= 128 &&
+             data.title is string && data.title.size() >= 2 && data.title.size() <= 100 &&
+             (!('description' in data) || (data.description is string && data.description.size() <= 300)) &&
+             (!('category' in data) || (data.category is string && data.category.size() <= 50)) &&
+             data.priceKes is int && data.priceKes >= 1 && data.priceKes <= 1000000 &&
+             data.stockCount is int && data.stockCount >= 0 && data.stockCount <= 100000 &&
+             data.available is bool;
+    }
+
+    function isValidRideRequest(data) {
+      return data.customerId is string && data.customerId.size() >= 1 && data.customerId.size() <= 128 &&
+             data.customerName is string && data.customerName.size() >= 1 && data.customerName.size() <= 80 &&
+             (!('driverId' in data) || (data.driverId is string && data.driverId.size() <= 128)) &&
+             (!('driverName' in data) || (data.driverName is string && data.driverName.size() <= 80)) &&
+             (!('vehiclePlate' in data) || (data.vehiclePlate is string && data.vehiclePlate.size() <= 20)) &&
+             data.vehicleType in ['boda', 'car'] &&
+             data.pickupAddress is string && data.pickupAddress.size() >= 2 && data.pickupAddress.size() <= 200 &&
+             data.destinationAddress is string && data.destinationAddress.size() >= 2 && data.destinationAddress.size() <= 200 &&
+             data.distanceKm is number && data.distanceKm > 0 && data.distanceKm <= 1000 &&
+             data.estimatedFareKes is int && data.estimatedFareKes >= 50 && data.estimatedFareKes <= 500000 &&
+             data.paymentMethod in ['mpesa', 'cash', 'wallet'] &&
+             data.paymentStatus in ['pending', 'pending_verification', 'verified', 'cash_due'] &&
+             (!('scheduledTime' in data) || (data.scheduledTime is string && data.scheduledTime.size() <= 60)) &&
+             data.status in ['requested', 'matched', 'arrived', 'in_progress', 'completed', 'cancelled'];
+    }
+
+    function isValidFoodOrder(data) {
+      return data.customerId is string && data.customerId.size() >= 1 && data.customerId.size() <= 128 &&
+             data.customerName is string && data.customerName.size() >= 1 && data.customerName.size() <= 80 &&
+             data.merchantId is string && data.merchantId.size() >= 1 && data.merchantId.size() <= 128 &&
+             data.merchantName is string && data.merchantName.size() >= 2 && data.merchantName.size() <= 100 &&
+             data.merchantOwnerId is string && data.merchantOwnerId.size() >= 1 && data.merchantOwnerId.size() <= 128 &&
+             (!('riderId' in data) || (data.riderId is string && data.riderId.size() <= 128)) &&
+             data.deliveryAddress is string && data.deliveryAddress.size() >= 2 && data.deliveryAddress.size() <= 200 &&
+             data.itemsSummary is string && data.itemsSummary.size() >= 2 && data.itemsSummary.size() <= 600 &&
+             (!('specialInstructions' in data) || (data.specialInstructions is string && data.specialInstructions.size() <= 300)) &&
+             data.subtotalKes is int && data.subtotalKes >= 1 && data.subtotalKes <= 1000000 &&
+             data.deliveryFeeKes is int && data.deliveryFeeKes >= 0 && data.deliveryFeeKes <= 10000 &&
+             data.totalKes is int && data.totalKes >= 1 && data.totalKes <= 1010000 &&
+             data.paymentMethod in ['mpesa', 'cash', 'card', 'wallet'] &&
+             data.paymentStatus in ['pending', 'pending_verification', 'verified', 'cash_due'] &&
+             (!('prepMinutes' in data) || (data.prepMinutes is int && data.prepMinutes >= 5 && data.prepMinutes <= 180)) &&
+             data.otpCode is string && data.otpCode.size() >= 4 && data.otpCode.size() <= 8 &&
+             data.status in ['placed', 'accepted', 'preparing', 'rider_assigned', 'picked_up', 'delivered', 'rejected', 'cancelled'];
+    }
+
+    function isValidGroceryOrder(data) {
+      return data.customerId is string && data.customerId.size() >= 1 && data.customerId.size() <= 128 &&
+             data.customerName is string && data.customerName.size() >= 1 && data.customerName.size() <= 80 &&
+             data.merchantId is string && data.merchantId.size() >= 1 && data.merchantId.size() <= 128 &&
+             data.merchantName is string && data.merchantName.size() >= 2 && data.merchantName.size() <= 100 &&
+             data.merchantOwnerId is string && data.merchantOwnerId.size() >= 1 && data.merchantOwnerId.size() <= 128 &&
+             (!('riderId' in data) || (data.riderId is string && data.riderId.size() <= 128)) &&
+             data.deliveryAddress is string && data.deliveryAddress.size() >= 2 && data.deliveryAddress.size() <= 200 &&
+             data.itemsSummary is string && data.itemsSummary.size() >= 2 && data.itemsSummary.size() <= 600 &&
+             (!('couponCode' in data) || (data.couponCode is string && data.couponCode.size() <= 30)) &&
+             (!('discountKes' in data) || (data.discountKes is int && data.discountKes >= 0 && data.discountKes <= 100000)) &&
+             data.totalKes is int && data.totalKes >= 1 && data.totalKes <= 1000000 &&
+             data.paymentMethod in ['mpesa', 'cash', 'card', 'wallet'] &&
+             data.paymentStatus in ['pending', 'pending_verification', 'verified', 'cash_due'] &&
+             data.status in ['placed', 'packing', 'rider_assigned', 'out_for_delivery', 'delivered', 'cancelled'];
+    }
+
+    function isValidShoppingRequest(data) {
+      return data.customerId is string && data.customerId.size() >= 1 && data.customerId.size() <= 128 &&
+             data.customerName is string && data.customerName.size() >= 1 && data.customerName.size() <= 80 &&
+             (!('shopperId' in data) || (data.shopperId is string && data.shopperId.size() <= 128)) &&
+             data.preferredStore is string && data.preferredStore.size() >= 2 && data.preferredStore.size() <= 100 &&
+             data.itemsList is string && data.itemsList.size() >= 2 && data.itemsList.size() <= 1000 &&
+             (!('preferredBrands' in data) || (data.preferredBrands is string && data.preferredBrands.size() <= 200)) &&
+             data.spendingLimitKes is int && data.spendingLimitKes >= 100 && data.spendingLimitKes <= 500000 &&
+             (!('actualSpendKes' in data) || (data.actualSpendKes is int && data.actualSpendKes >= 0 && data.actualSpendKes <= 500000)) &&
+             data.budgetApprovalStatus in ['within_limit', 'approval_requested', 'approved', 'rejected'] &&
+             (!('instructions' in data) || (data.instructions is string && data.instructions.size() <= 300)) &&
+             data.status in ['open', 'shopper_assigned', 'shopping', 'awaiting_approval', 'delivering', 'completed', 'cancelled'];
+    }
+
+    function isValidParcelOrder(data) {
+      return data.customerId is string && data.customerId.size() >= 1 && data.customerId.size() <= 128 &&
+             data.senderName is string && data.senderName.size() >= 1 && data.senderName.size() <= 80 &&
+             data.recipientName is string && data.recipientName.size() >= 2 && data.recipientName.size() <= 80 &&
+             data.recipientPhone is string && data.recipientPhone.size() >= 7 && data.recipientPhone.size() <= 24 &&
+             data.pickupAddress is string && data.pickupAddress.size() >= 2 && data.pickupAddress.size() <= 200 &&
+             data.destinationAddress is string && data.destinationAddress.size() >= 2 && data.destinationAddress.size() <= 200 &&
+             data.parcelCategory is string && data.parcelCategory.size() >= 2 && data.parcelCategory.size() <= 40 &&
+             (!('parcelDescription' in data) || (data.parcelDescription is string && data.parcelDescription.size() <= 300)) &&
+             (!('weightKg' in data) || (data.weightKg is number && data.weightKg > 0 && data.weightKg <= 500)) &&
+             data.urgency in ['standard', 'express', 'same_day', 'scheduled'] &&
+             (!('fragileOrOversized' in data) || data.fragileOrOversized is bool) &&
+             data.estimatedFareKes is int && data.estimatedFareKes >= 100 && data.estimatedFareKes <= 200000 &&
+             data.paymentMethod in ['mpesa', 'cash', 'wallet'] &&
+             data.paymentStatus in ['pending', 'pending_verification', 'verified', 'cash_due'] &&
+             (!('riderId' in data) || (data.riderId is string && data.riderId.size() <= 128)) &&
+             data.deliveryOtp is string && data.deliveryOtp.size() >= 4 && data.deliveryOtp.size() <= 8 &&
+             data.status in ['requested', 'awaiting_approval', 'assigned', 'picked_up', 'delivered', 'cancelled'];
+    }
+
+    function isValidCourierShipment(data) {
+      return data.customerId is string && data.customerId.size() >= 1 && data.customerId.size() <= 128 &&
+             data.businessName is string && data.businessName.size() >= 2 && data.businessName.size() <= 100 &&
+             data.trackingNumber is string && data.trackingNumber.size() >= 6 && data.trackingNumber.size() <= 40 &&
+             data.serviceKind in ['document', 'small_parcel', 'bulk_parcel', 'b2b', 'multi_stop', 'recurring', 'dedicated_rider'] &&
+             data.pickupLocation is string && data.pickupLocation.size() >= 2 && data.pickupLocation.size() <= 200 &&
+             data.stopsSummary is string && data.stopsSummary.size() >= 2 && data.stopsSummary.size() <= 1000 &&
+             data.stopCount is int && data.stopCount >= 1 && data.stopCount <= 50 &&
+             data.billingMode in ['mpesa', 'corporate_monthly_invoice'] &&
+             data.estimatedTotalKes is int && data.estimatedTotalKes >= 100 && data.estimatedTotalKes <= 5000000 &&
+             (!('riderId' in data) || (data.riderId is string && data.riderId.size() <= 128)) &&
+             data.recipientOtp is string && data.recipientOtp.size() >= 4 && data.recipientOtp.size() <= 8 &&
+             data.status in ['booked', 'assigned', 'in_transit', 'delivered', 'cancelled'];
+    }
+
+    function isValidWallet(data) {
+      return data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128 &&
+             data.balanceKes is int && data.balanceKes >= 0 && data.balanceKes <= 10000000 &&
+             data.pendingPayoutKes is int && data.pendingPayoutKes >= 0 && data.pendingPayoutKes <= 10000000 &&
+             data.loyaltyPoints is int && data.loyaltyPoints >= 0 && data.loyaltyPoints <= 10000000;
+    }
+
+    function isValidPaymentRecord(data) {
+      return data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128 &&
+             data.orderId is string && data.orderId.size() >= 1 && data.orderId.size() <= 128 &&
+             data.serviceModule is string && data.serviceModule.size() >= 2 && data.serviceModule.size() <= 40 &&
+             data.method in ['mpesa_stk', 'card', 'cash', 'wallet'] &&
+             data.amountKes is int && data.amountKes >= 1 && data.amountKes <= 5000000 &&
+             (!('phoneNumber' in data) || (data.phoneNumber is string && data.phoneNumber.size() <= 24)) &&
+             (!('mpesaReference' in data) || (data.mpesaReference is string && data.mpesaReference.size() <= 60)) &&
+             data.status in ['initiated_awaiting_callback', 'verified', 'failed', 'cash_pending_reconciliation', 'refunded'];
+    }
+
+    function isValidWithdrawalRequest(data) {
+      return data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128 &&
+             data.requesterName is string && data.requesterName.size() >= 2 && data.requesterName.size() <= 80 &&
+             data.mpesaPhone is string && data.mpesaPhone.size() >= 7 && data.mpesaPhone.size() <= 24 &&
+             data.amountKes is int && data.amountKes >= 100 && data.amountKes <= 500000 &&
+             data.status in ['pending', 'approved', 'disbursed', 'rejected'];
+    }
+
+    function isValidSupportTicket(data) {
+      return data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128 &&
+             data.reporterName is string && data.reporterName.size() >= 1 && data.reporterName.size() <= 80 &&
+             data.category is string && data.category.size() >= 2 && data.category.size() <= 60 &&
+             (!('relatedOrderId' in data) || (data.relatedOrderId is string && data.relatedOrderId.size() <= 128)) &&
+             data.description is string && data.description.size() >= 5 && data.description.size() <= 1000 &&
+             (!('aiSummary' in data) || (data.aiSummary is string && data.aiSummary.size() <= 1000)) &&
+             data.status in ['open', 'in_review', 'resolved', 'escalated'];
+    }
+
+    function isValidNotification(data) {
+      return data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128 &&
+             data.title is string && data.title.size() >= 2 && data.title.size() <= 120 &&
+             data.body is string && data.body.size() >= 2 && data.body.size() <= 400 &&
+             data.category is string && data.category.size() >= 2 && data.category.size() <= 40 &&
+             data.read is bool;
+    }
+
+    function isValidPricingRule(data) {
+      return data.serviceType is string && data.serviceType.size() >= 2 && data.serviceType.size() <= 40 &&
+             data.baseFareKes is int && data.baseFareKes >= 0 && data.baseFareKes <= 50000 &&
+             data.perKmKes is int && data.perKmKes >= 0 && data.perKmKes <= 5000 &&
+             data.minimumFareKes is int && data.minimumFareKes >= 0 && data.minimumFareKes <= 50000 &&
+             data.peakMultiplier is number && data.peakMultiplier >= 1.0 && data.peakMultiplier <= 5.0 &&
+             data.platformCommissionPct is number && data.platformCommissionPct >= 0 && data.platformCommissionPct <= 50 &&
+             data.cancellationFeeKes is int && data.cancellationFeeKes >= 0 && data.cancellationFeeKes <= 10000 &&
+             (!('updatedBy' in data) || (data.updatedBy is string && data.updatedBy.size() <= 128));
+    }
+
+    function isValidPromotion(data) {
+      return data.code is string && data.code.size() >= 3 && data.code.size() <= 24 &&
+             data.title is string && data.title.size() >= 2 && data.title.size() <= 120 &&
+             data.discountKes is int && data.discountKes >= 10 && data.discountKes <= 50000 &&
+             data.minOrderKes is int && data.minOrderKes >= 0 && data.minOrderKes <= 500000 &&
+             data.active is bool;
+    }
+
+    function isValidAuditLog(data) {
+      return data.actorUid is string && data.actorUid.size() >= 1 && data.actorUid.size() <= 128 &&
+             (!('actorEmail' in data) || (data.actorEmail is string && data.actorEmail.size() <= 120)) &&
+             data.action is string && data.action.size() >= 2 && data.action.size() <= 80 &&
+             data.targetPath is string && data.targetPath.size() >= 2 && data.targetPath.size() <= 160 &&
+             data.summary is string && data.summary.size() >= 2 && data.summary.size() <= 500;
+    }
+
+    // Admins Directory (Server/Bootstrapped Admin controlled)
+    match /admins/{adminId} {
+      allow get: if isValidId(adminId) && (isAdmin() || (isSignedIn() && request.auth.uid == adminId));
+      allow list: if isBootstrappedAdmin();
+      allow create, update, delete: if isBootstrappedAdmin() && isValidId(adminId);
+    }
+
+    // Users & Roles (Anti-privilege-escalation: clients start as customer only; admins grant operational roles)
+    match /users/{userId} {
+      allow get: if isValidId(userId) && ((isSignedIn() && request.auth.uid == userId) || isAdmin());
+      allow list: if isBootstrappedAdmin();
+
+      allow create: if isSignedIn() &&
+                       isValidId(userId) &&
+                       request.auth.uid == userId &&
+                       incoming().userId == request.auth.uid &&
+                       incoming().keys().hasAll(['userId', 'fullName', 'preferredLanguage', 'activeRole', 'approvedRoles', 'accountStatus', 'consentAccepted', 'createdAt', 'updatedAt']) &&
+                       incoming().keys().hasOnly(['userId', 'fullName', 'email', 'phoneNumber', 'preferredLanguage', 'activeRole', 'approvedRoles', 'requestedRoles', 'accountStatus', 'city', 'consentAccepted', 'createdAt', 'updatedAt']) &&
+                       incoming().createdAt is timestamp && incoming().createdAt <= request.time &&
+                       incoming().updatedAt is timestamp && incoming().updatedAt <= request.time &&
+                       (isBootstrappedAdmin() || (incoming().approvedRoles == ['customer'] && incoming().activeRole == 'customer' && incoming().accountStatus == 'active')) &&
+                       isValidUserAccount(incoming());
+
+      allow update: if isSignedIn() &&
+                       isValidId(userId) &&
+                       isValidUserAccount(incoming()) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().updatedAt is timestamp && incoming().updatedAt <= request.time &&
+                       (
+                         isAdmin() ||
+                         (
+                           request.auth.uid == userId &&
+                           incoming().accountStatus == existing().accountStatus &&
+                           incoming().approvedRoles == existing().approvedRoles &&
+                           incoming().activeRole in existing().approvedRoles &&
+                           incoming().diff(existing()).affectedKeys().hasOnly(['fullName', 'phoneNumber', 'preferredLanguage', 'activeRole', 'requestedRoles', 'city', 'consentAccepted', 'updatedAt'])
+                         )
+                       );
+
+      allow delete: if isAdmin() && isValidId(userId);
+    }
+
+    // Rider & Driver Profiles
+    match /rider_profiles/{riderId} {
+      allow get: if isValidId(riderId) && ((isSignedIn() && request.auth.uid == riderId) || isAdmin() || isSignedIn());
+      allow list: if (isSignedIn() && resource.data.userId == request.auth.uid) || isBootstrappedAdmin();
+
+      allow create: if isSignedIn() &&
+                       isValidId(riderId) &&
+                       request.auth.uid == riderId &&
+                       incoming().userId == request.auth.uid &&
+                       incoming().keys().hasAll(['userId', 'fullName', 'phoneNumber', 'vehicleType', 'plateNumber', 'onboardingStatus', 'online', 'createdAt', 'updatedAt']) &&
+                       incoming().keys().hasOnly(['userId', 'fullName', 'phoneNumber', 'vehicleType', 'plateNumber', 'vehicleModel', 'nationalIdNumber', 'drivingLicenceNumber', 'insurancePolicy', 'nextOfKinName', 'nextOfKinPhone', 'mpesaPayoutPhone', 'onboardingStatus', 'online', 'currentZone', 'rating', 'completedTrips', 'createdAt', 'updatedAt']) &&
+                       incoming().onboardingStatus == 'pending' &&
+                       incoming().online == false &&
+                       incoming().createdAt is timestamp && incoming().createdAt <= request.time &&
+                       incoming().updatedAt is timestamp && incoming().updatedAt <= request.time &&
+                       isValidRiderProfile(incoming());
+
+      allow update: if isSignedIn() &&
+                       isValidId(riderId) &&
+                       isValidRiderProfile(incoming()) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().updatedAt is timestamp && incoming().updatedAt <= request.time &&
+                       (
+                         isAdmin() ||
+                         (
+                           request.auth.uid == riderId &&
+                           incoming().onboardingStatus == existing().onboardingStatus &&
+                           (existing().onboardingStatus == 'approved' || incoming().online == false) &&
+                           incoming().diff(existing()).affectedKeys().hasOnly(['phoneNumber', 'vehicleModel', 'insurancePolicy', 'nextOfKinName', 'nextOfKinPhone', 'mpesaPayoutPhone', 'online', 'currentZone', 'updatedAt'])
+                         )
+                       );
+    }
+
+    // Merchants & Subcollection Products
+    match /merchants/{merchantId} {
+      allow get: if isValidId(merchantId) && isSignedIn();
+      allow list: if isSignedIn() && (resource.data.verificationStatus == 'approved' || resource.data.ownerId == request.auth.uid || isBootstrappedAdmin());
+
+      allow create: if isSignedIn() &&
+                       isValidId(merchantId) &&
+                       (incoming().ownerId == request.auth.uid || isAdmin()) &&
+                       incoming().keys().hasAll(['ownerId', 'businessName', 'merchantType', 'zone', 'deliveryFeeKes', 'etaMinutes', 'storeOpen', 'verificationStatus', 'createdAt', 'updatedAt']) &&
+                       incoming().keys().hasOnly(['ownerId', 'businessName', 'merchantType', 'category', 'zone', 'openingHours', 'deliveryFeeKes', 'etaMinutes', 'rating', 'storeOpen', 'verificationStatus', 'commissionRatePct', 'createdAt', 'updatedAt']) &&
+                       (isBootstrappedAdmin() || incoming().verificationStatus == 'pending') &&
+                       incoming().createdAt is timestamp && incoming().createdAt <= request.time &&
+                       incoming().updatedAt is timestamp && incoming().updatedAt <= request.time &&
+                       isValidMerchant(incoming());
+
+      allow update: if isSignedIn() &&
+                       isValidId(merchantId) &&
+                       isValidMerchant(incoming()) &&
+                       incoming().ownerId == existing().ownerId &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().updatedAt is timestamp && incoming().updatedAt <= request.time &&
+                       (
+                         isAdmin() ||
+                         (
+                           existing().ownerId == request.auth.uid &&
+                           incoming().verificationStatus == existing().verificationStatus &&
+                           incoming().diff(existing()).affectedKeys().hasOnly(['businessName', 'category', 'openingHours', 'deliveryFeeKes', 'etaMinutes', 'storeOpen', 'updatedAt'])
+                         )
+                       );
+
+      match /products/{productId} {
+        allow get: if isValidId(merchantId) && isValidId(productId) && isSignedIn();
+        allow list: if isValidId(merchantId) && isSignedIn();
+
+        allow create: if isSignedIn() &&
+                         isValidId(merchantId) && isValidId(productId) &&
+                         incoming().merchantId == merchantId &&
+                         incoming().ownerId == request.auth.uid &&
+                         incoming().keys().hasAll(['merchantId', 'ownerId', 'title', 'priceKes', 'stockCount', 'available', 'createdAt', 'updatedAt']) &&
+                         incoming().keys().hasOnly(['merchantId', 'ownerId', 'title', 'description', 'category', 'priceKes', 'stockCount', 'available', 'createdAt', 'updatedAt']) &&
+                         incoming().createdAt is timestamp && incoming().createdAt <= request.time &&
+                         incoming().updatedAt is timestamp && incoming().updatedAt <= request.time &&
+                         isValidCatalogProduct(incoming()) &&
+                         (isAdmin() || get(/databases/$(database)/documents/merchants/$(merchantId)).data.ownerId == request.auth.uid);
+
+        allow update: if isSignedIn() &&
+                         isValidId(merchantId) && isValidId(productId) &&
+                         isValidCatalogProduct(incoming()) &&
+                         incoming().merchantId == existing().merchantId &&
+                         incoming().ownerId == existing().ownerId &&
+                         incoming().createdAt == existing().createdAt &&
+                         incoming().updatedAt is timestamp && incoming().updatedAt <= request.time &&
+                         (
+                           isAdmin() ||
+                           (existing().ownerId == request.auth.uid && incoming().diff(existing()).affectedKeys().hasOnly(['title', 'description', 'category', 'priceKes', 'stockCount', 'available', 'updatedAt']))
+                         );
+
+        allow delete: if isSignedIn() && isValidId(merchantId) && isValidId(productId) && (existing().ownerId == request.auth.uid || isAdmin());
+      }
+    }
+
+    // Ride Requests
+    match /ride_requests/{rideId} {
+      allow get: if isValidId(rideId) && isSignedIn() && (existing().customerId == request.auth.uid || ('driverId' in existing() && existing().driverId == request.auth.uid) || existing().status == 'requested' || isAdmin());
+      allow list: if isSignedIn() && (resource.data.customerId == request.auth.uid || ('driverId' in resource.data && resource.data.driverId == request.auth.uid) || resource.data.status == 'requested' || isBootstrappedAdmin());
+
+      allow create: if isSignedIn() &&
+                       isValidId(rideId) &&
+                       incoming().customerId == request.auth.uid &&
+                       incoming().status == 'requested' &&
+                       incoming().keys().hasAll(['customerId', 'customerName', 'vehicleType', 'pickupAddress', 'destinationAddress', 'distanceKm', 'estimatedFareKes', 'paymentMethod', 'paymentStatus', 'status', 'createdAt', 'updatedAt']) &&
+                       incoming().keys().hasOnly(['customerId', 'customerName', 'driverId', 'driverName', 'vehiclePlate', 'vehicleType', 'pickupAddress', 'destinationAddress', 'distanceKm', 'estimatedFareKes', 'paymentMethod', 'paymentStatus', 'scheduledTime', 'status', 'createdAt', 'updatedAt']) &&
+                       incoming().createdAt is timestamp && incoming().createdAt <= request.time &&
+                       incoming().updatedAt is timestamp && incoming().updatedAt <= request.time &&
+                       isValidRideRequest(incoming());
+
+      allow update: if isSignedIn() &&
+                       isValidId(rideId) &&
+                       isValidRideRequest(incoming()) &&
+                       incoming().customerId == existing().customerId &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().updatedAt is timestamp && incoming().updatedAt <= request.time &&
+                       (
+                         isAdmin() ||
+                         (
+                           !(existing().status in ['completed', 'cancelled']) &&
+                           (
+                             (existing().customerId == request.auth.uid && incoming().status == 'cancelled' && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt'])) ||
+                             (existing().status == 'requested' && incoming().status == 'matched' && incoming().driverId == request.auth.uid && incoming().diff(existing()).affectedKeys().hasOnly(['driverId', 'driverName', 'vehiclePlate', 'status', 'updatedAt'])) ||
+                             ('driverId' in existing() && existing().driverId == request.auth.uid && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'paymentStatus', 'updatedAt']))
+                           )
+                         )
+                       );
+    }
+
+    // Food Orders (Per-restaurant isolation)
+    match /food_orders/{orderId} {
+      allow get: if isValidId(orderId) && isSignedIn() && (existing().customerId == request.auth.uid || existing().merchantOwnerId == request.auth.uid || ('riderId' in existing() && existing().riderId == request.auth.uid) || existing().status == 'preparing' || isAdmin());
+      allow list: if isSignedIn() && (resource.data.customerId == request.auth.uid || resource.data.merchantOwnerId == request.auth.uid || ('riderId' in resource.data && resource.data.riderId == request.auth.uid) || resource.data.status == 'preparing' || isBootstrappedAdmin());
+
+      allow create: if isSignedIn() &&
+                       isValidId(orderId) &&
+                       incoming().customerId == request.auth.uid &&
+                       incoming().status == 'placed' &&
+                       incoming().keys().hasAll(['customerId', 'customerName', 'merchantId', 'merchantName', 'merchantOwnerId', 'deliveryAddress', 'itemsSummary', 'subtotalKes', 'deliveryFeeKes', 'totalKes', 'paymentMethod', 'paymentStatus', 'otpCode', 'status', 'createdAt', 'updatedAt']) &&
+                       incoming().keys().hasOnly(['customerId', 'customerName', 'merchantId', 'merchantName', 'merchantOwnerId', 'riderId', 'deliveryAddress', 'itemsSummary', 'specialInstructions', 'subtotalKes', 'deliveryFeeKes', 'totalKes', 'paymentMethod', 'paymentStatus', 'prepMinutes', 'otpCode', 'status', 'createdAt', 'updatedAt']) &&
+                       incoming().createdAt is timestamp && incoming().createdAt <= request.time &&
+                       incoming().updatedAt is timestamp && incoming().updatedAt <= request.time &&
+                       isValidFoodOrder(incoming()) &&
+                       exists(/databases/$(database)/documents/merchants/$(incoming().merchantId));
+
+      allow update: if isSignedIn() &&
+                       isValidId(orderId) &&
+                       isValidFoodOrder(incoming()) &&
+                       incoming().customerId == existing().customerId &&
+                       incoming().merchantId == existing().merchantId &&
+                       incoming().merchantOwnerId == existing().merchantOwnerId &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().updatedAt is timestamp && incoming().updatedAt <= request.time &&
+                       (
+                         isAdmin() ||
+                         (
+                           !(existing().status in ['delivered', 'rejected', 'cancelled']) &&
+                           (
+                             (existing().customerId == request.auth.uid && existing().status == 'placed' && incoming().status == 'cancelled' && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt'])) ||
+                             (existing().merchantOwnerId == request.auth.uid && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'prepMinutes', 'updatedAt'])) ||
+                             (existing().status == 'preparing' && incoming().status == 'rider_assigned' && incoming().riderId == request.auth.uid && incoming().diff(existing()).affectedKeys().hasOnly(['riderId', 'status', 'updatedAt'])) ||
+                             ('riderId' in existing() && existing().riderId == request.auth.uid && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'paymentStatus', 'updatedAt']))
+                           )
+                         )
+                       );
+    }
+
+    // Grocery Orders
+    match /grocery_orders/{orderId} {
+      allow get: if isValidId(orderId) && isSignedIn() && (existing().customerId == request.auth.uid || existing().merchantOwnerId == request.auth.uid || ('riderId' in existing() && existing().riderId == request.auth.uid) || existing().status == 'packing' || isAdmin());
+      allow list: if isSignedIn() && (resource.data.customerId == request.auth.uid || resource.data.merchantOwnerId == request.auth.uid || ('riderId' in resource.data && resource.data.riderId == request.auth.uid) || resource.data.status == 'packing' || isBootstrappedAdmin());
+
+      allow create: if isSignedIn() &&
+                       isValidId(orderId) &&
+                       incoming().customerId == request.auth.uid &&
+                       incoming().status == 'placed' &&
+                       incoming().keys().hasAll(['customerId', 'customerName', 'merchantId', 'merchantName', 'merchantOwnerId', 'deliveryAddress', 'itemsSummary', 'totalKes', 'paymentMethod', 'paymentStatus', 'status', 'createdAt', 'updatedAt']) &&
+                       incoming().keys().hasOnly(['customerId', 'customerName', 'merchantId', 'merchantName', 'merchantOwnerId', 'riderId', 'deliveryAddress', 'itemsSummary', 'couponCode', 'discountKes', 'totalKes', 'paymentMethod', 'paymentStatus', 'status', 'createdAt', 'updatedAt']) &&
+                       incoming().createdAt is timestamp && incoming().createdAt <= request.time &&
+                       incoming().updatedAt is timestamp && incoming().updatedAt <= request.time &&
+                       isValidGroceryOrder(incoming()) &&
+                       exists(/databases/$(database)/documents/merchants/$(incoming().merchantId));
+
+      allow update: if isSignedIn() &&
+                       isValidId(orderId) &&
+                       isValidGroceryOrder(incoming()) &&
+                       incoming().customerId == existing().customerId &&
+                       incoming().merchantId == existing().merchantId &&
+                       incoming().merchantOwnerId == existing().merchantOwnerId &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().updatedAt is timestamp && incoming().updatedAt <= request.time &&
+                       (
+                         isAdmin() ||
+                         (
+                           !(existing().status in ['delivered', 'cancelled']) &&
+                           (
+                             (existing().customerId == request.auth.uid && existing().status == 'placed' && incoming().status == 'cancelled' && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt'])) ||
+                             (existing().merchantOwnerId == request.auth.uid && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt'])) ||
+                             (existing().status == 'packing' && incoming().status == 'rider_assigned' && incoming().riderId == request.auth.uid && incoming().diff(existing()).affectedKeys().hasOnly(['riderId', 'status', 'updatedAt'])) ||
+                             ('riderId' in existing() && existing().riderId == request.auth.uid && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'paymentStatus', 'updatedAt']))
+                           )
+                         )
+                       );
+    }
+
+    // Personal Shopping Requests
+    match /shopping_requests/{requestId} {
+      allow get: if isValidId(requestId) && isSignedIn() && (existing().customerId == request.auth.uid || ('shopperId' in existing() && existing().shopperId == request.auth.uid) || existing().status == 'open' || isAdmin());
+      allow list: if isSignedIn() && (resource.data.customerId == request.auth.uid || ('shopperId' in resource.data && resource.data.shopperId == request.auth.uid) || resource.data.status == 'open' || isBootstrappedAdmin());
+
+      allow create: if isSignedIn() &&
+                       isValidId(requestId) &&
+                       incoming().customerId == request.auth.uid &&
+                       incoming().status == 'open' &&
+                       incoming().keys().hasAll(['customerId', 'customerName', 'preferredStore', 'itemsList', 'spendingLimitKes', 'budgetApprovalStatus', 'status', 'createdAt', 'updatedAt']) &&
+                       incoming().keys().hasOnly(['customerId', 'customerName', 'shopperId', 'preferredStore', 'itemsList', 'preferredBrands', 'spendingLimitKes', 'actualSpendKes', 'budgetApprovalStatus', 'instructions', 'status', 'createdAt', 'updatedAt']) &&
+                       incoming().createdAt is timestamp && incoming().createdAt <= request.time &&
+                       incoming().updatedAt is timestamp && incoming().updatedAt <= request.time &&
+                       isValidShoppingRequest(incoming());
+
+      allow update: if isSignedIn() &&
+                       isValidId(requestId) &&
+                       isValidShoppingRequest(incoming()) &&
+                       incoming().customerId == existing().customerId &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().updatedAt is timestamp && incoming().updatedAt <= request.time &&
+                       (
+                         isAdmin() ||
+                         (
+                           !(existing().status in ['completed', 'cancelled']) &&
+                           (
+                             (existing().customerId == request.auth.uid && incoming().diff(existing()).affectedKeys().hasOnly(['budgetApprovalStatus', 'status', 'updatedAt'])) ||
+                             (existing().status == 'open' && incoming().status == 'shopper_assigned' && incoming().shopperId == request.auth.uid && incoming().diff(existing()).affectedKeys().hasOnly(['shopperId', 'status', 'updatedAt'])) ||
+                             ('shopperId' in existing() && existing().shopperId == request.auth.uid && incoming().diff(existing()).affectedKeys().hasOnly(['actualSpendKes', 'budgetApprovalStatus', 'status', 'updatedAt']))
+                           )
+                         )
+                       );
+    }
+
+    // Parcel Orders
+    match /parcel_orders/{orderId} {
+      allow get: if isValidId(orderId) && isSignedIn() && (existing().customerId == request.auth.uid || ('riderId' in existing() && existing().riderId == request.auth.uid) || existing().status == 'requested' || isAdmin());
+      allow list: if isSignedIn() && (resource.data.customerId == request.auth.uid || ('riderId' in resource.data && resource.data.riderId == request.auth.uid) || resource.data.status == 'requested' || isBootstrappedAdmin());
+
+      allow create: if isSignedIn() &&
+                       isValidId(orderId) &&
+                       incoming().customerId == request.auth.uid &&
+                       incoming().status in ['requested', 'awaiting_approval'] &&
+                       incoming().keys().hasAll(['customerId', 'senderName', 'recipientName', 'recipientPhone', 'pickupAddress', 'destinationAddress', 'parcelCategory', 'urgency', 'estimatedFareKes', 'paymentMethod', 'paymentStatus', 'deliveryOtp', 'status', 'createdAt', 'updatedAt']) &&
+                       incoming().keys().hasOnly(['customerId', 'senderName', 'recipientName', 'recipientPhone', 'pickupAddress', 'destinationAddress', 'parcelCategory', 'parcelDescription', 'weightKg', 'urgency', 'fragileOrOversized', 'estimatedFareKes', 'paymentMethod', 'paymentStatus', 'riderId', 'deliveryOtp', 'status', 'createdAt', 'updatedAt']) &&
+                       incoming().createdAt is timestamp && incoming().createdAt <= request.time &&
+                       incoming().updatedAt is timestamp && incoming().updatedAt <= request.time &&
+                       isValidParcelOrder(incoming());
+
+      allow update: if isSignedIn() &&
+                       isValidId(orderId) &&
+                       isValidParcelOrder(incoming()) &&
+                       incoming().customerId == existing().customerId &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().updatedAt is timestamp && incoming().updatedAt <= request.time &&
+                       (
+                         isAdmin() ||
+                         (
+                           !(existing().status in ['delivered', 'cancelled']) &&
+                           (
+                             (existing().customerId == request.auth.uid && incoming().status == 'cancelled' && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt'])) ||
+                             (existing().status == 'requested' && incoming().status == 'assigned' && incoming().riderId == request.auth.uid && incoming().diff(existing()).affectedKeys().hasOnly(['riderId', 'status', 'updatedAt'])) ||
+                             ('riderId' in existing() && existing().riderId == request.auth.uid && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'paymentStatus', 'updatedAt']))
+                           )
+                         )
+                       );
+    }
+
+    // Courier & Corporate Logistics Shipments
+    match /courier_shipments/{shipmentId} {
+      allow get: if isValidId(shipmentId) && isSignedIn() && (existing().customerId == request.auth.uid || ('riderId' in existing() && existing().riderId == request.auth.uid) || existing().status == 'booked' || isAdmin());
+      allow list: if isSignedIn() && (resource.data.customerId == request.auth.uid || ('riderId' in resource.data && resource.data.riderId == request.auth.uid) || resource.data.status == 'booked' || isBootstrappedAdmin());
+
+      allow create: if isSignedIn() &&
+                       isValidId(shipmentId) &&
+                       incoming().customerId == request.auth.uid &&
+                       incoming().status == 'booked' &&
+                       incoming().keys().hasAll(['customerId', 'businessName', 'trackingNumber', 'serviceKind', 'pickupLocation', 'stopsSummary', 'stopCount', 'billingMode', 'estimatedTotalKes', 'recipientOtp', 'status', 'createdAt', 'updatedAt']) &&
+                       incoming().keys().hasOnly(['customerId', 'businessName', 'trackingNumber', 'serviceKind', 'pickupLocation', 'stopsSummary', 'stopCount', 'billingMode', 'estimatedTotalKes', 'riderId', 'recipientOtp', 'status', 'createdAt', 'updatedAt']) &&
+                       incoming().createdAt is timestamp && incoming().createdAt <= request.time &&
+                       incoming().updatedAt is timestamp && incoming().updatedAt <= request.time &&
+                       isValidCourierShipment(incoming());
+
+      allow update: if isSignedIn() &&
+                       isValidId(shipmentId) &&
+                       isValidCourierShipment(incoming()) &&
+                       incoming().customerId == existing().customerId &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().updatedAt is timestamp && incoming().updatedAt <= request.time &&
+                       (
+                         isAdmin() ||
+                         (
+                           !(existing().status in ['delivered', 'cancelled']) &&
+                           (
+                             (existing().customerId == request.auth.uid && incoming().status == 'cancelled' && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt'])) ||
+                             (existing().status == 'booked' && incoming().status == 'assigned' && incoming().riderId == request.auth.uid && incoming().diff(existing()).affectedKeys().hasOnly(['riderId', 'status', 'updatedAt'])) ||
+                             ('riderId' in existing() && existing().riderId == request.auth.uid && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt']))
+                           )
+                         )
+                       );
+    }
+
+    // Wallets (Server/Admin authoritative balance ledger; clients cannot inflate balances)
+    match /wallets/{userId} {
+      allow get: if isValidId(userId) && isSignedIn() && (request.auth.uid == userId || isAdmin());
+      allow list: if isBootstrappedAdmin();
+
+      allow create: if isSignedIn() &&
+                       isValidId(userId) &&
+                       request.auth.uid == userId &&
+                       incoming().userId == request.auth.uid &&
+                       incoming().keys().hasAll(['userId', 'balanceKes', 'pendingPayoutKes', 'loyaltyPoints', 'createdAt', 'updatedAt']) &&
+                       incoming().keys().hasOnly(['userId', 'balanceKes', 'pendingPayoutKes', 'loyaltyPoints', 'createdAt', 'updatedAt']) &&
+                       (isAdmin() || (incoming().balanceKes == 0 && incoming().pendingPayoutKes == 0 && incoming().loyaltyPoints == 0)) &&
+                       incoming().createdAt is timestamp && incoming().createdAt <= request.time &&
+                       incoming().updatedAt is timestamp && incoming().updatedAt <= request.time &&
+                       isValidWallet(incoming());
+
+      allow update: if isAdmin() &&
+                       isValidId(userId) &&
+                       isValidWallet(incoming()) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().updatedAt is timestamp && incoming().updatedAt <= request.time;
+    }
+
+    // Payments (Clients can initiate awaiting-callback or cash-pending; only server/admin verifies)
+    match /payments/{paymentId} {
+      allow get: if isValidId(paymentId) && isSignedIn() && (existing().userId == request.auth.uid || isAdmin());
+      allow list: if isSignedIn() && (resource.data.userId == request.auth.uid || isBootstrappedAdmin());
+
+      allow create: if isSignedIn() &&
+                       isValidId(paymentId) &&
+                       incoming().userId == request.auth.uid &&
+                       incoming().status in ['initiated_awaiting_callback', 'cash_pending_reconciliation'] &&
+                       incoming().keys().hasAll(['userId', 'orderId', 'serviceModule', 'method', 'amountKes', 'status', 'createdAt', 'updatedAt']) &&
+                       incoming().keys().hasOnly(['userId', 'orderId', 'serviceModule', 'method', 'amountKes', 'phoneNumber', 'mpesaReference', 'status', 'createdAt', 'updatedAt']) &&
+                       incoming().createdAt is timestamp && incoming().createdAt <= request.time &&
+                       incoming().updatedAt is timestamp && incoming().updatedAt <= request.time &&
+                       isValidPaymentRecord(incoming());
+
+      allow update: if isAdmin() &&
+                       isValidId(paymentId) &&
+                       isValidPaymentRecord(incoming()) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().updatedAt is timestamp && incoming().updatedAt <= request.time;
+    }
+
+    // Withdrawal Requests
+    match /withdrawal_requests/{requestId} {
+      allow get: if isValidId(requestId) && isSignedIn() && (existing().userId == request.auth.uid || isAdmin());
+      allow list: if isSignedIn() && (resource.data.userId == request.auth.uid || isBootstrappedAdmin());
+
+      allow create: if isSignedIn() &&
+                       isValidId(requestId) &&
+                       incoming().userId == request.auth.uid &&
+                       incoming().status == 'pending' &&
+                       incoming().keys().hasAll(['userId', 'requesterName', 'mpesaPhone', 'amountKes', 'status', 'createdAt', 'updatedAt']) &&
+                       incoming().keys().hasOnly(['userId', 'requesterName', 'mpesaPhone', 'amountKes', 'status', 'createdAt', 'updatedAt']) &&
+                       incoming().createdAt is timestamp && incoming().createdAt <= request.time &&
+                       incoming().updatedAt is timestamp && incoming().updatedAt <= request.time &&
+                       isValidWithdrawalRequest(incoming());
+
+      allow update: if isAdmin() &&
+                       isValidId(requestId) &&
+                       isValidWithdrawalRequest(incoming()) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().updatedAt is timestamp && incoming().updatedAt <= request.time;
+    }
+
+    // Support Tickets
+    match /support_tickets/{ticketId} {
+      allow get: if isValidId(ticketId) && isSignedIn() && (existing().userId == request.auth.uid || isAdmin());
+      allow list: if isSignedIn() && (resource.data.userId == request.auth.uid || isBootstrappedAdmin());
+
+      allow create: if isSignedIn() &&
+                       isValidId(ticketId) &&
+                       incoming().userId == request.auth.uid &&
+                       incoming().status == 'open' &&
+                       incoming().keys().hasAll(['userId', 'reporterName', 'category', 'description', 'status', 'createdAt', 'updatedAt']) &&
+                       incoming().keys().hasOnly(['userId', 'reporterName', 'category', 'relatedOrderId', 'description', 'aiSummary', 'status', 'createdAt', 'updatedAt']) &&
+                       incoming().createdAt is timestamp && incoming().createdAt <= request.time &&
+                       incoming().updatedAt is timestamp && incoming().updatedAt <= request.time &&
+                       isValidSupportTicket(incoming());
+
+      allow update: if isSignedIn() &&
+                       isValidId(ticketId) &&
+                       isValidSupportTicket(incoming()) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().updatedAt is timestamp && incoming().updatedAt <= request.time &&
+                       (
+                         isAdmin() ||
+                         (existing().userId == request.auth.uid && !(existing().status in ['resolved']) && incoming().diff(existing()).affectedKeys().hasOnly(['aiSummary', 'updatedAt']))
+                       );
+    }
+
+    // Notifications
+    match /notifications/{notificationId} {
+      allow get: if isValidId(notificationId) && isSignedIn() && (existing().userId == request.auth.uid || isAdmin());
+      allow list: if isSignedIn() && (resource.data.userId == request.auth.uid || isBootstrappedAdmin());
+
+      allow create: if isSignedIn() &&
+                       isValidId(notificationId) &&
+                       (incoming().userId == request.auth.uid || isAdmin()) &&
+                       incoming().keys().hasAll(['userId', 'title', 'body', 'category', 'read', 'createdAt']) &&
+                       incoming().keys().hasOnly(['userId', 'title', 'body', 'category', 'read', 'createdAt']) &&
+                       incoming().createdAt is timestamp && incoming().createdAt <= request.time &&
+                       isValidNotification(incoming());
+
+      allow update: if isSignedIn() &&
+                       isValidId(notificationId) &&
+                       isValidNotification(incoming()) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       (isAdmin() || (existing().userId == request.auth.uid && incoming().diff(existing()).affectedKeys().hasOnly(['read'])));
+    }
+
+    // Pricing Rules (Public read to signed-in users for estimates; Admin write)
+    match /pricing_rules/{ruleId} {
+      allow get, list: if isSignedIn();
+      allow create, update: if isAdmin() &&
+                               isValidId(ruleId) &&
+                               incoming().updatedAt is timestamp && incoming().updatedAt <= request.time &&
+                               isValidPricingRule(incoming());
+      allow delete: if isAdmin() && isValidId(ruleId);
+    }
+
+    // Promotions (Signed-in read; Admin write)
+    match /promotions/{promoId} {
+      allow get, list: if isSignedIn();
+      allow create, update: if isAdmin() &&
+                               isValidId(promoId) &&
+                               incoming().createdAt is timestamp && incoming().createdAt <= request.time &&
+                               isValidPromotion(incoming());
+      allow delete: if isAdmin() && isValidId(promoId);
+    }
+
+    // Immutable Audit Logs (Admin create & read only)
+    match /audit_logs/{logId} {
+      allow get: if isValidId(logId) && isAdmin();
+      allow list: if isBootstrappedAdmin();
+      allow create: if isAdmin() &&
+                       isValidId(logId) &&
+                       incoming().actorUid == request.auth.uid &&
+                       incoming().keys().hasAll(['actorUid', 'action', 'targetPath', 'summary', 'createdAt']) &&
+                       incoming().keys().hasOnly(['actorUid', 'actorEmail', 'action', 'targetPath', 'summary', 'createdAt']) &&
+                       incoming().createdAt is timestamp && incoming().createdAt <= request.time &&
+                       isValidAuditLog(incoming());
+      allow update, delete: if false;
+    }
+  }
+}

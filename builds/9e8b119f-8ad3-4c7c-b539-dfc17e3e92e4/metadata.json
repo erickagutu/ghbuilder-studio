@@ -1,0 +1,6 @@
+{
+  "name": "Tembeza Chap Chap",
+  "description": "Kenyan multi-service super app for ride-hailing, grocery and personal shopping, multi-restaurant food delivery, parcel delivery, and courier logistics.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

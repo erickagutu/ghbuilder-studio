@@ -1,0 +1,25 @@
+<resources>
+    <string name="app_name">Tembeza Chap Chap</string>
+    <string name="brand_tagline">Your Ride. Your Shopping. Your Delivery. All in One.</string>
+    <string name="brand_tagline_sw">Safari Yako. Ununuzi Wako. Usafirishaji Wako. Yote Pamoja.</string>
+    <string name="currency_kes">KES</string>
+    <string name="sign_in_with_google">Sign in with Google</string>
+    <string name="auth_subtitle">Kenya\'s integrated mobility, shopping, food &amp; logistics super app</string>
+    <string name="nav_home">Home</string>
+    <string name="nav_orders">Orders</string>
+    <string name="nav_activity">Activity</string>
+    <string name="nav_wallet">Wallet</string>
+    <string name="nav_profile">Profile</string>
+    <string name="service_ride">Ride</string>
+    <string name="service_food">Food</string>
+    <string name="service_grocery">Grocery</string>
+    <string name="service_parcel">Parcel</string>
+    <string name="service_courier">Courier</string>
+    <string name="error_generic">Something went wrong. Please try again.</string>
+    <string name="error_unauthenticated">Please sign in with Google to continue.</string>
+    <string name="cd_brand_logo">Tembeza Chap Chap official logo</string>
+    <string name="cd_back">Navigate back</string>
+    <string name="cd_notifications">Notifications</string>
+    <string name="cd_location">Detect GPS location</string>
+    <string name="cd_ai_assistant">Open Tembeza AI Assistant</string>
+</resources>

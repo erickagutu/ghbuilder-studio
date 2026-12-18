@@ -1,0 +1,1131 @@
+# MASTER SOFTWARE DEVELOPMENT PROMPT: TEMBEZA CHAP CHAP
+
+## PROJECT IDENTITY
+
+Build a complete, professional, production-oriented Kenyan multi-service super app called:
+
+**TEMBEZA CHAP CHAP**
+
+Tagline: **Your Ride. Your Shopping. Your Delivery. All in One.**
+
+Country of launch: Kenya.
+
+Primary currency: Kenyan Shilling (KES).
+
+Primary language: English, with architecture ready for Kiswahili.
+
+Primary mobile platform: Android.
+
+The business model is an integrated mobility, e-commerce, food delivery, motorcycle delivery and logistics marketplace.
+
+I will attach the official Tembeza Chap Chap logo to this prompt. Use the attached logo as the official brand asset. Do not redesign, replace or distort it.
+
+Extract the main brand colours from the logo and apply them consistently to:
+- Application splash screen.
+- Login and registration screens.
+- Home screen.
+- Navigation and buttons.
+- Service icons.
+- Rider and driver interfaces.
+- Merchant interfaces.
+- Admin dashboard.
+- Notifications and promotional materials.
+
+## 1. OVERALL DEVELOPMENT REQUIREMENTS
+
+Develop a complete Android application using:
+
+- Kotlin.
+- Jetpack Compose.
+- Material Design 3.
+- MVVM architecture.
+- Clean Architecture principles.
+- Firebase Authentication.
+- Cloud Firestore.
+- Firebase Cloud Messaging.
+- Firebase Storage.
+- Google Maps Platform.
+- Secure server-side API integrations.
+- A scalable backend using Google Cloud Run or Firebase Cloud Functions.
+
+Create a separate responsive web-based administration dashboard connected to the same backend and database.
+
+IMPORTANT ARCHITECTURE REQUIREMENT:
+
+The Android application and the administration dashboard must share the same backend, authentication system, database and business logic.
+
+Google AI Studio's Android build environment is client-side. Therefore, implement privileged server-side operations, payment processing, dispatch, webhooks, secrets management and the administration API through a secure backend. Build the admin dashboard as a separate web application if necessary, using Google AI Studio's web build environment.
+
+Do not place secret API keys, payment credentials, private signing keys or privileged database credentials inside the Android application.
+
+Do not create a demonstration-only application. Build actual working functionality, persistent data storage, real authentication, operational workflows and integration-ready services.
+
+## 2. USER TYPES AND APPLICATION MODULES
+
+Create role-based access for the following users:
+
+1. Customers.
+2. Motorcycle riders (boda boda).
+3. Car drivers.
+4. Restaurants and food vendors.
+5. Grocery stores and supermarkets.
+6. Personal shoppers.
+7. Courier and logistics operators.
+8. Business customers.
+9. Customer support agents.
+10. Finance officers.
+11. Dispatch managers.
+12. Super administrators.
+
+Users should only see features and information permitted by their assigned roles.
+
+Allow one user account to have multiple approved roles where appropriate.
+
+## 3. CUSTOMER APPLICATION
+
+Build a modern customer home screen with five prominent service categories.
+
+### MODULE A: RIDE-HAILING
+
+Allow customers to request transportation using motorcycles and cars.
+
+Features:
+
+- Select motorcycle or car.
+- Automatically detect current GPS location.
+- Enter or select destination.
+- Search locations using Google Places.
+- Show pickup and destination on Google Maps.
+- Calculate estimated distance and fare.
+- Display available drivers nearby.
+- Request an immediate ride.
+- Allow scheduled rides.
+- Match customers with nearby available drivers.
+- Show driver name, photograph, vehicle details and registration number.
+- Display driver ratings.
+- Show driver's live location after acceptance.
+- Display estimated arrival time.
+- Enable in-app customer-driver communication.
+- Support phone calling through protected contact functionality.
+- Allow ride cancellation with configurable cancellation charges.
+- Support cash and M-Pesa payments.
+- Generate electronic receipts.
+- Allow customer ratings and feedback.
+- Provide ride history.
+
+Fare calculation must be configurable from the admin dashboard.
+
+Support:
+- Base fare.
+- Per-kilometre charge.
+- Per-minute charge where applicable.
+- Minimum fare.
+- Waiting charges.
+- Peak-hour pricing.
+- Cancellation charges.
+- Platform commission.
+
+All fare calculations must happen on the trusted backend.
+
+### MODULE B: GROCERY AND PERSONAL SHOPPING
+
+Build an integrated grocery and shopping marketplace.
+
+Customers should be able to shop from multiple registered supermarkets, grocery shops, convenience stores and independent merchants.
+
+Features:
+
+- Browse stores near the customer.
+- Display store names, ratings, delivery fees and estimated delivery times.
+- Product categories.
+- Product search.
+- Product photographs.
+- Product descriptions.
+- Product prices.
+- Available stock.
+- Product quantity selection.
+- Shopping cart.
+- Product variations and sizes.
+- Special customer instructions.
+- Promotional discounts.
+- Coupons and vouchers.
+- Checkout.
+- M-Pesa, cash and supported card payments.
+- Order confirmation.
+- Order status tracking.
+- Delivery rider assignment.
+- Live delivery tracking.
+- Order history.
+- Refund and complaint requests.
+
+Personal shopping functionality:
+
+Allow customers to submit a shopping list where they do not know the exact product or brand.
+
+The customer can:
+- Enter a list of requested items.
+- Upload reference photographs.
+- Specify preferred brands.
+- Specify quantities.
+- Set a spending limit.
+- Provide shopping instructions.
+
+A personal shopper accepts the request, visits the relevant store, purchases the items and uploads photographs or receipts.
+
+Where prices differ from estimates, the shopper must request customer approval before exceeding the approved budget.
+
+Support substitutions, unavailable products and partial fulfilment.
+
+Allow customers to approve or reject substitutions.
+
+### MODULE C: MULTI-RESTAURANT FOOD DELIVERY
+
+Create a restaurant marketplace that allows customers to order food from different registered restaurants.
+
+Features:
+
+- Restaurant discovery by GPS location.
+- Restaurant categories.
+- Restaurant search.
+- Restaurant opening hours.
+- Restaurant ratings and reviews.
+- Restaurant menus.
+- Food photographs.
+- Meal descriptions.
+- Food prices.
+- Food customisation.
+- Add-ons and extras.
+- Meal quantities.
+- Special preparation instructions.
+- Restaurant-specific promotions.
+- Shopping cart.
+- Checkout.
+- Payment.
+- Restaurant order notifications.
+- Restaurant acceptance or rejection.
+- Food preparation status.
+- Rider assignment.
+- Food pickup confirmation.
+- Live delivery tracking.
+- Delivery confirmation.
+- Customer reviews.
+
+MULTI-RESTAURANT REQUIREMENT:
+
+Customers should be able to browse different restaurants within one marketplace.
+
+For the first production version, create separate restaurant orders when a customer purchases from multiple restaurants in one checkout session.
+
+Display each restaurant's order, delivery charge, preparation time and tracking information separately.
+
+Do not combine food from different restaurants into one restaurant order.
+
+Allow future support for coordinated multi-stop deliveries.
+
+Restaurant portal features:
+
+- Restaurant registration.
+- Business verification.
+- Restaurant profile.
+- Menu management.
+- Product photographs.
+- Pricing management.
+- Availability management.
+- Order acceptance.
+- Order rejection with reasons.
+- Preparation-time management.
+- Order status updates.
+- Sales reports.
+- Commission statements.
+- Payout history.
+
+### MODULE D: PARCEL DELIVERY
+
+Build an on-demand motorcycle parcel delivery service.
+
+Features:
+
+- Sender information.
+- Recipient information.
+- Pickup address.
+- Destination address.
+- GPS location selection.
+- Recipient phone number.
+- Parcel description.
+- Parcel category.
+- Parcel photograph.
+- Parcel weight and size.
+- Special handling instructions.
+- Delivery urgency.
+- Standard delivery.
+- Express delivery.
+- Same-day delivery.
+- Scheduled delivery.
+- Fare estimation.
+- M-Pesa and cash payments.
+- Nearby rider assignment.
+- Live GPS tracking.
+- Recipient delivery confirmation.
+- Delivery PIN or OTP.
+- Electronic delivery receipt.
+- Parcel delivery history.
+- Cancellation and dispute management.
+
+Include parcel restrictions and prohibited-items policies.
+
+Require additional approval for oversized, fragile or special-handling items.
+
+### MODULE E: COURIER AND LOGISTICS SERVICES
+
+Create a more advanced logistics module for individuals, SMEs and corporate customers.
+
+Services:
+
+1. Document delivery.
+2. Small parcel delivery.
+3. Bulk parcel delivery.
+4. Business-to-business deliveries.
+5. Scheduled deliveries.
+6. Same-day deliveries.
+7. Multiple-stop deliveries.
+8. Recurring business deliveries.
+9. Dedicated delivery riders.
+10. Corporate logistics contracts.
+
+Features:
+
+- Business customer accounts.
+- Multiple pickup locations.
+- Multiple destinations.
+- Bulk shipment booking.
+- CSV or Excel shipment upload.
+- Shipment tracking numbers.
+- Batch order creation.
+- Route planning.
+- Multi-stop delivery optimisation.
+- Proof of delivery.
+- Recipient OTP.
+- Recipient signature where supported.
+- Delivery photographs.
+- Electronic delivery reports.
+- Business invoices.
+- Monthly billing for approved corporate customers.
+- Delivery analytics.
+- Shipment history.
+- Service-level tracking.
+- Corporate account management.
+
+Provide a business dashboard for companies managing large numbers of deliveries.
+
+## 4. MOTORCYCLE RIDER AND DRIVER APPLICATION
+
+Create a dedicated role-based rider and driver interface.
+
+The rider must be able to:
+
+- Register.
+- Submit personal information.
+- Upload profile photograph.
+- Upload national identification documents.
+- Upload driving licence.
+- Upload motorcycle or vehicle registration documents.
+- Upload insurance documents.
+- Submit next-of-kin and emergency contact details.
+- Submit payment details.
+- Complete onboarding.
+- Wait for administrator approval.
+
+Driver functionality:
+
+- Online/offline availability.
+- Receive ride requests.
+- Accept or reject rides.
+- View pickup and destination.
+- Navigate to pickup.
+- Confirm customer pickup.
+- Navigate to destination.
+- Complete rides.
+- View earnings.
+
+Motorcycle delivery functionality:
+
+- Receive food orders.
+- Receive grocery orders.
+- Receive parcel requests.
+- Receive courier requests.
+- Accept or reject delivery assignments.
+- Navigate to merchants.
+- Confirm collection.
+- Confirm delivery.
+- Enter recipient OTP.
+- Upload proof-of-delivery photographs.
+- View delivery history.
+
+Provide:
+- Live GPS location sharing during active assignments.
+- Earnings dashboard.
+- Daily, weekly and monthly earnings.
+- Commission deductions.
+- Wallet balance.
+- Withdrawal requests.
+- Incentives and bonuses.
+- Rider ratings.
+- Customer reviews.
+- Support and incident reporting.
+- Emergency/SOS feature.
+
+Allow administrators to suspend, approve, reject or deactivate riders.
+
+## 5. MERCHANT AND RESTAURANT APPLICATION
+
+Create a merchant portal accessible through Android and a responsive web interface.
+
+Merchant types:
+
+- Restaurants.
+- Supermarkets.
+- Grocery stores.
+- Retail shops.
+- Pharmacies, subject to applicable regulations.
+- Other approved businesses.
+
+Features:
+
+- Business registration.
+- Document verification.
+- Business profile.
+- Store location.
+- Operating hours.
+- Product and menu management.
+- Inventory management.
+- Price management.
+- Order management.
+- Order acceptance.
+- Preparation status.
+- Rider handover.
+- Sales dashboard.
+- Commission reports.
+- Payout statements.
+- Customer feedback.
+- Promotional campaigns.
+
+Merchants must only access their own business data.
+
+## 6. ADMINISTRATION DASHBOARD
+
+Build a comprehensive web-based administration dashboard called:
+
+**TEMBEZA CHAP CHAP ADMIN**
+
+This is a critical part of the project.
+
+It must be responsive and usable on desktop, tablets and mobile browsers.
+
+Create a secure administrator login with role-based permissions.
+
+### ADMIN DASHBOARD HOME
+
+Display real-time statistics:
+
+- Total registered customers.
+- Active customers.
+- Total registered riders.
+- Available riders.
+- Active drivers.
+- Total restaurants.
+- Total grocery merchants.
+- Total businesses.
+- Total rides.
+- Total food orders.
+- Total grocery orders.
+- Total parcel deliveries.
+- Total courier shipments.
+- Active deliveries.
+- Completed deliveries.
+- Cancelled orders.
+- Total revenue.
+- Platform commissions.
+- Rider payouts.
+- Merchant payouts.
+- Outstanding payments.
+
+Include charts for:
+- Daily revenue.
+- Weekly revenue.
+- Monthly revenue.
+- Service category performance.
+- Order volume.
+- Rider performance.
+- Customer growth.
+- Geographic performance.
+
+### USER MANAGEMENT
+
+Allow administrators to:
+
+- View all registered users.
+- Search users.
+- Filter by role.
+- View user profiles.
+- Approve or reject registrations.
+- Suspend accounts.
+- Reactivate accounts.
+- Verify identity documents.
+- View account activity.
+- Handle customer complaints.
+
+### RIDER AND DRIVER MANAGEMENT
+
+- View all riders and drivers.
+- Approve onboarding.
+- Verify documents.
+- Track online riders.
+- View active assignments.
+- Monitor completed trips.
+- Manage commissions.
+- Manage rider wallet balances.
+- Process withdrawal approvals.
+- Manage incentives.
+- Suspend riders.
+- View performance reports.
+
+### RESTAURANT AND MERCHANT MANAGEMENT
+
+- Approve merchant applications.
+- Verify business documents.
+- Manage merchant accounts.
+- Manage categories.
+- View products and menus.
+- Monitor orders.
+- Configure commissions.
+- Manage merchant payouts.
+- Manage store availability.
+- Suspend non-compliant merchants.
+
+### LIVE DISPATCH CONTROL CENTRE
+
+Create an interactive Google Maps dispatch dashboard.
+
+Display:
+
+- Available riders.
+- Busy riders.
+- Active rides.
+- Active deliveries.
+- Pickup points.
+- Drop-off points.
+- Assigned orders.
+- Unassigned orders.
+
+Allow authorised dispatchers to:
+
+- Assign riders manually.
+- Reassign deliveries.
+- Cancel assignments.
+- Monitor delivery progress.
+- Contact riders.
+- View estimated arrival times.
+- Handle failed assignments.
+- Escalate delayed orders.
+
+Create automatic dispatch based on distance, availability, service capability and estimated arrival time.
+
+### FINANCE AND PAYMENT MANAGEMENT
+
+- Transaction records.
+- M-Pesa payments.
+- Card payments.
+- Cash transactions.
+- Payment reconciliation.
+- Refunds.
+- Rider earnings.
+- Merchant commissions.
+- Platform revenue.
+- Payout management.
+- Withdrawal requests.
+- Financial statements.
+- Tax and fee configuration.
+- Exportable financial reports.
+
+### PRICING AND COMMISSION MANAGEMENT
+
+Allow administrators to independently configure:
+
+- Ride base fares.
+- Per-kilometre fares.
+- Waiting charges.
+- Food delivery fees.
+- Grocery delivery fees.
+- Parcel delivery fees.
+- Courier fees.
+- Express delivery surcharges.
+- Peak-hour surcharges.
+- Merchant commissions.
+- Rider commissions.
+- Corporate rates.
+- Promotional discounts.
+
+All changes must be recorded in an audit log.
+
+### CUSTOMER SUPPORT
+
+Create a support centre with:
+
+- Customer complaints.
+- Rider complaints.
+- Merchant complaints.
+- Missing orders.
+- Delayed orders.
+- Refund requests.
+- Dispute management.
+- Lost parcel reports.
+- Support ticket assignment.
+- Internal notes.
+- Ticket status.
+- Resolution history.
+
+### PROMOTIONS AND MARKETING
+
+- Create promotional codes.
+- Create discounts.
+- Set campaign start and end dates.
+- Target customer groups.
+- Create referral programmes.
+- Manage loyalty points.
+- Send push notifications.
+- Send promotional messages.
+- View campaign performance.
+
+### SYSTEM CONFIGURATION
+
+Administrators should configure:
+
+- Service availability.
+- Operating zones.
+- Delivery radius.
+- Service categories.
+- Minimum order values.
+- Delivery fees.
+- Commission rates.
+- Payment methods.
+- Notification settings.
+- User permissions.
+- Cancellation rules.
+- Business hours.
+- Terms and conditions.
+- Privacy policy.
+
+## 7. KENYAN PAYMENT INTEGRATIONS
+
+The payment system must be designed for the Kenyan market.
+
+### M-PESA DARaja API
+
+Integrate Safaricom Daraja API.
+
+Support:
+
+- STK Push.
+- Customer payment prompts.
+- Payment confirmation.
+- C2B payment processing where applicable.
+- Transaction status queries.
+- M-Pesa transaction references.
+- Payment reconciliation.
+- Refund workflow where supported.
+- B2C disbursements for approved payouts.
+
+Implement secure payment callbacks through the backend.
+
+Never treat a payment as successful merely because an STK Push request was initiated.
+
+Only mark an order as paid after server-side payment verification.
+
+### CARD PAYMENTS
+
+Prepare integration with a PCI-compliant payment gateway supporting Visa and Mastercard in Kenya.
+
+Allow the administrator to activate the selected gateway after providing credentials.
+
+### CASH PAYMENTS
+
+Support cash payments for eligible rides and deliveries.
+
+Record cash collected by riders and reconcile it against platform commissions and outstanding balances.
+
+### WALLET
+
+Build customer and rider wallets.
+
+Customer wallet:
+- Top-ups.
+- Transactions.
+- Refund credits.
+- Wallet balance.
+- Payment history.
+
+Rider wallet:
+- Earnings.
+- Commission deductions.
+- Bonuses.
+- Withdrawals.
+- Transaction statements.
+
+Use a secure server-side ledger. Do not allow users to directly edit wallet balances.
+
+## 8. GOOGLE MAPS AND GPS INTEGRATION
+
+Integrate:
+
+- Google Maps SDK for Android.
+- Google Places API.
+- Google Routes API.
+- Geocoding API.
+- Distance calculations.
+- Route optimisation where supported.
+
+Requirements:
+
+- Current location detection.
+- Pickup selection.
+- Destination selection.
+- Address autocomplete.
+- Distance estimation.
+- Route display.
+- Navigation handoff.
+- Rider location updates.
+- Customer live tracking.
+- Delivery route planning.
+- Multiple-stop routing.
+
+Ask me to create a Google Cloud project, enable the necessary APIs and configure billing where required.
+
+Request the correct API credentials and configure appropriate API restrictions.
+
+Do not expose unrestricted server API keys inside the Android application.
+
+## 9. NOTIFICATIONS AND COMMUNICATION
+
+Integrate Firebase Cloud Messaging.
+
+Send notifications for:
+
+- Registration.
+- Account verification.
+- New ride requests.
+- Ride acceptance.
+- Driver arrival.
+- Ride completion.
+- Food order confirmation.
+- Restaurant acceptance.
+- Food preparation.
+- Rider assignment.
+- Grocery order status.
+- Parcel collection.
+- Delivery progress.
+- Delivery completion.
+- Payment confirmation.
+- Refunds.
+- Wallet transactions.
+- Promotions.
+
+Prepare integrations for SMS and email delivery through a configurable provider.
+
+Create in-app notifications and notification history.
+
+## 10. DATABASE AND BACKEND
+
+Create a scalable, secure database structure.
+
+Include collections or equivalent relational tables for:
+
+- users
+- customer_profiles
+- rider_profiles
+- driver_profiles
+- vehicles
+- merchant_profiles
+- restaurants
+- grocery_stores
+- products
+- categories
+- menus
+- food_orders
+- grocery_orders
+- shopping_requests
+- ride_requests
+- parcel_orders
+- courier_shipments
+- delivery_assignments
+- tracking_locations
+- payments
+- refunds
+- wallets
+- wallet_transactions
+- commissions
+- payouts
+- promotions
+- coupons
+- reviews
+- notifications
+- support_tickets
+- service_zones
+- pricing_rules
+- corporate_accounts
+- audit_logs
+
+Create appropriate indexes, validation rules and access controls.
+
+Use Firebase Authentication for user identity and Cloud Firestore for persistent application data where appropriate.
+
+Use Cloud Functions or Cloud Run for privileged business operations, payment processing, dispatch, scheduled tasks and webhook handling.
+
+Use Firebase Storage for photographs and documents with restricted access.
+
+Use transactions or atomic operations for financial records and order state transitions.
+
+Implement:
+- Database security rules.
+- Role-based access control.
+- Server-side validation.
+- API authentication.
+- Rate limiting.
+- Audit logging.
+- Data encryption.
+- Backup and recovery procedures.
+- Fraud prevention.
+- Idempotent payment callbacks.
+
+Comply with Kenya's Data Protection Act, 2019 and applicable regulations.
+
+## 11. AUTOMATED DISPATCH ENGINE
+
+Develop an intelligent assignment engine.
+
+When an order or ride is created:
+
+1. Identify the service type.
+2. Identify nearby eligible riders or drivers.
+3. Check availability.
+4. Check vehicle/service compatibility.
+5. Calculate distance to pickup.
+6. Rank eligible riders.
+7. Send assignment requests.
+8. Wait for acceptance.
+9. Assign the first eligible accepting rider.
+10. Escalate to other riders if the request is rejected or times out.
+11. Notify the customer.
+12. Update live tracking.
+
+The dispatch engine must support:
+- Motorcycle assignments.
+- Car assignments.
+- Food deliveries.
+- Grocery deliveries.
+- Parcel deliveries.
+- Multi-stop courier routes.
+
+Use configurable assignment timeouts, maximum search radius and retry limits.
+
+Never assign the same active delivery to multiple riders.
+
+Provide a manual dispatch override in the admin dashboard.
+
+## 12. AI FEATURES
+
+Prepare optional AI-powered features:
+
+- AI customer support assistant.
+- Intelligent order categorisation.
+- Shopping-list interpretation.
+- Product recommendations.
+- Fraud and suspicious activity alerts.
+- Delivery demand forecasting.
+- Business performance summaries.
+
+Use Gemini API through secure server-side integration or Firebase AI Logic where appropriate.
+
+AI must not independently approve payments, issue refunds, change financial balances or override administrator decisions.
+
+## 13. DESIGN AND USER EXPERIENCE
+
+Create a beautiful, modern, premium Kenyan super-app experience.
+
+Design inspiration:
+- Uber.
+- Bolt.
+- Glovo.
+- Uber Eats.
+- Modern African fintech applications.
+
+The interface should be simple, fast and intuitive.
+
+Home screen:
+
+- Tembeza Chap Chap logo.
+- Greeting and customer profile.
+- Current location.
+- Search bar.
+- Service category icons.
+- Promotional banner.
+- Nearby restaurants.
+- Grocery stores.
+- Popular services.
+- Recent orders.
+- Wallet balance.
+- Bottom navigation.
+
+Bottom navigation:
+1. Home.
+2. Orders.
+3. Activity.
+4. Wallet.
+5. Profile.
+
+Use clean cards, rounded corners, consistent typography, accessible buttons and professional iconography.
+
+Design all screens for different Android screen sizes.
+
+Support light and dark themes.
+
+Use real service-specific imagery and the official logo I attach.
+
+Do not use placeholder logos, fake maps or decorative controls that do nothing.
+
+## 14. SECURITY AND LEGAL REQUIREMENTS
+
+Implement:
+
+- Secure authentication.
+- Phone number verification.
+- Password recovery.
+- Role-based permissions.
+- Secure session management.
+- Document access restrictions.
+- Payment security.
+- User consent.
+- Privacy controls.
+- Data deletion request workflow.
+- Account deactivation.
+- Audit logs.
+- Secure administrator authentication.
+- Two-factor authentication for privileged administrators where supported.
+
+Prepare:
+- Terms and conditions.
+- Privacy policy.
+- Rider agreement.
+- Merchant agreement.
+- Courier terms.
+- Cancellation and refund policy.
+- Prohibited-items policy.
+
+Do not claim legal compliance has been certified without appropriate review.
+
+## 15. ACCOUNT CREATION AND API ONBOARDING
+
+I am the business owner and project administrator.
+
+I want Google AI Studio to guide me through setting up every external service needed.
+
+Before integrating an external service:
+
+1. Identify the provider.
+2. Explain why the account is needed.
+3. Give me the official registration URL.
+4. Tell me which account type to select.
+5. Explain the information I need to provide.
+6. Explain any fees or billing requirements.
+7. Identify the required API products.
+8. Tell me how to obtain the necessary credentials.
+9. Ask me to supply the credentials through a secure secrets configuration mechanism.
+10. Verify the integration using the provider's sandbox or test environment.
+
+Prepare onboarding for:
+
+**Google services**
+- Google Cloud.
+- Firebase.
+- Google Maps Platform.
+- Google Play Console.
+
+**Payments**
+- Safaricom M-Pesa Daraja.
+- A supported card payment gateway.
+- Business bank account for settlement.
+
+**Communications**
+- SMS gateway.
+- Email service.
+- Firebase Cloud Messaging.
+
+**Deployment**
+- Google Cloud or Firebase hosting/backend.
+- Domain name.
+- Production database.
+- Monitoring and logging.
+
+Ask me for credentials one provider at a time.
+
+Never ask me to paste passwords, private keys or sensitive credentials into public chat, source code or the Android application.
+
+Use environment variables, Google Secret Manager or an appropriate secure secrets manager.
+
+If a service requires business registration documents, KRA PIN, bank details, Safaricom approval or other verification, explain the requirement and let me complete it.
+
+Do not invent credentials, bypass provider approval or pretend an integration is active without verification.
+
+## 16. TESTING AND QUALITY ASSURANCE
+
+Before declaring the project complete, test:
+
+- Customer registration.
+- Login.
+- Rider registration.
+- Driver approval.
+- Merchant registration.
+- Ride booking.
+- Fare calculation.
+- Food ordering.
+- Multiple restaurant orders.
+- Grocery checkout.
+- Personal shopping requests.
+- Parcel booking.
+- Courier booking.
+- Rider assignment.
+- Live GPS tracking.
+- M-Pesa sandbox payment.
+- Payment callbacks.
+- Wallet transactions.
+- Refund workflows.
+- Notifications.
+- Admin permissions.
+- Financial reporting.
+
+Test successful, failed, cancelled and delayed transactions.
+
+Create test accounts for each role.
+
+Use sandbox credentials until I provide production credentials.
+
+Provide a test report showing:
+- Feature tested.
+- Test result.
+- Errors found.
+- Outstanding dependencies.
+- Production readiness.
+
+Do not label a feature fully functional if it only uses mock data.
+
+## 17. DEVELOPMENT PHASES
+
+Develop in the following order, while maintaining one integrated project architecture.
+
+PHASE 1: Foundation
+- Branding.
+- Authentication.
+- Database.
+- User roles.
+- Customer application.
+- Admin login.
+- Backend infrastructure.
+
+PHASE 2: Core services
+- Ride-hailing.
+- Motorcycle delivery.
+- Parcel delivery.
+- Food delivery.
+- Grocery delivery.
+- Personal shopping.
+- Courier services.
+
+PHASE 3: Operations
+- Rider and driver applications.
+- Merchant portal.
+- Automated dispatch.
+- GPS tracking.
+- Notifications.
+
+PHASE 4: Finance
+- M-Pesa.
+- Card payments.
+- Cash.
+- Wallets.
+- Commissions.
+- Payouts.
+- Reconciliation.
+
+PHASE 5: Administration
+- Complete admin dashboard.
+- User management.
+- Dispatch control.
+- Financial management.
+- Reporting.
+- Support centre.
+
+PHASE 6: Production
+- Security testing.
+- Integration testing.
+- Performance optimisation.
+- Backup configuration.
+- Production deployment.
+- Google Play release preparation.
+
+## 18. FINAL DELIVERABLES
+
+I expect the following:
+
+1. A complete native Android customer application.
+2. Rider and driver interfaces.
+3. Restaurant and merchant interfaces.
+4. Courier and logistics interfaces.
+5. A separate web-based admin dashboard.
+6. A shared secure backend.
+7. A properly structured database.
+8. M-Pesa integration.
+9. Google Maps integration.
+10. Notification integration.
+11. Secure authentication.
+12. Automated dispatch engine.
+13. Financial and commission management.
+14. Documentation.
+15. API integration instructions.
+16. Test reports.
+17. Android APK or installable testing build.
+18. Signed Android App Bundle (AAB) preparation for Google Play.
+19. Production deployment instructions.
+20. Administrator onboarding instructions.
+
+## 19. IMPORTANT INSTRUCTIONS TO THE AI DEVELOPMENT AGENT
+
+Work as a senior Android engineer, backend engineer, UI/UX designer, database architect, payment integration specialist and technical project manager.
+
+Do not merely explain how the application could be built. Actually create the project files, screens, database structures, backend services, integrations and working functionality.
+
+Do not stop after creating the home screen.
+
+Do not use hardcoded sample data as a substitute for real backend operations.
+
+Do not silently skip complicated features.
+
+When a third-party account or credential is required, pause and guide me through obtaining it.
+
+When an integration cannot yet be activated, implement the integration adapter, identify the missing credentials and clearly label its status.
+
+Maintain a development checklist and mark each feature as:
+- Completed and tested.
+- Implemented but awaiting credentials.
+- In development.
+- Blocked by external approval.
+
+Build and test each phase before proceeding.
+
+At the beginning, analyse the attached logo, establish the brand identity, propose the system architecture and create the development plan.
+
+Then start building Phase 1.
+
+Ask me only the essential questions required to proceed.
+
+The final objective is a genuine, scalable, fully operational Kenyan super app:
+
+**TEMBEZA CHAP CHAP – Your Ride. Your Shopping. Your Delivery. All in One.**

@@ -1,0 +1,434 @@
+{
+  "entities": {
+    "UserAccount": {
+      "title": "UserAccount",
+      "description": "Core Tembeza Chap Chap user profile and approved multi-role access record.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Firebase Auth UID" },
+        "fullName": { "type": "string" },
+        "email": { "type": "string" },
+        "phoneNumber": { "type": "string" },
+        "preferredLanguage": { "type": "string", "enum": ["en", "sw"] },
+        "activeRole": { "type": "string" },
+        "approvedRoles": { "type": "array" },
+        "requestedRoles": { "type": "array" },
+        "accountStatus": { "type": "string", "enum": ["active", "pending_verification", "suspended"] },
+        "city": { "type": "string" },
+        "consentAccepted": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "fullName", "preferredLanguage", "activeRole", "approvedRoles", "accountStatus", "consentAccepted", "createdAt", "updatedAt"]
+    },
+    "RiderProfile": {
+      "title": "RiderProfile",
+      "description": "Motorcycle rider (boda boda) and car driver onboarding, vehicle, and live operational profile.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "fullName": { "type": "string" },
+        "phoneNumber": { "type": "string" },
+        "vehicleType": { "type": "string", "enum": ["boda", "car", "van"] },
+        "plateNumber": { "type": "string" },
+        "vehicleModel": { "type": "string" },
+        "nationalIdNumber": { "type": "string" },
+        "drivingLicenceNumber": { "type": "string" },
+        "insurancePolicy": { "type": "string" },
+        "nextOfKinName": { "type": "string" },
+        "nextOfKinPhone": { "type": "string" },
+        "mpesaPayoutPhone": { "type": "string" },
+        "onboardingStatus": { "type": "string", "enum": ["pending", "approved", "rejected", "suspended"] },
+        "online": { "type": "boolean" },
+        "currentZone": { "type": "string" },
+        "rating": { "type": "number" },
+        "completedTrips": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "fullName", "phoneNumber", "vehicleType", "plateNumber", "onboardingStatus", "online", "createdAt", "updatedAt"]
+    },
+    "Merchant": {
+      "title": "Merchant",
+      "description": "Verified restaurant, supermarket, grocery store, or pharmacy listing.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string" },
+        "businessName": { "type": "string" },
+        "merchantType": { "type": "string", "enum": ["restaurant", "supermarket", "grocery", "retail", "pharmacy"] },
+        "category": { "type": "string" },
+        "zone": { "type": "string" },
+        "openingHours": { "type": "string" },
+        "deliveryFeeKes": { "type": "integer" },
+        "etaMinutes": { "type": "integer" },
+        "rating": { "type": "number" },
+        "storeOpen": { "type": "boolean" },
+        "verificationStatus": { "type": "string", "enum": ["pending", "approved", "suspended"] },
+        "commissionRatePct": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "businessName", "merchantType", "zone", "deliveryFeeKes", "etaMinutes", "storeOpen", "verificationStatus", "createdAt", "updatedAt"]
+    },
+    "CatalogProduct": {
+      "title": "CatalogProduct",
+      "description": "Menu meal or grocery item belonging to a merchant.",
+      "type": "object",
+      "properties": {
+        "merchantId": { "type": "string" },
+        "ownerId": { "type": "string" },
+        "title": { "type": "string" },
+        "description": { "type": "string" },
+        "category": { "type": "string" },
+        "priceKes": { "type": "integer" },
+        "stockCount": { "type": "integer" },
+        "available": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["merchantId", "ownerId", "title", "priceKes", "stockCount", "available", "createdAt", "updatedAt"]
+    },
+    "RideRequest": {
+      "title": "RideRequest",
+      "description": "Customer boda boda or car ride request and live trip status.",
+      "type": "object",
+      "properties": {
+        "customerId": { "type": "string" },
+        "customerName": { "type": "string" },
+        "driverId": { "type": "string" },
+        "driverName": { "type": "string" },
+        "vehiclePlate": { "type": "string" },
+        "vehicleType": { "type": "string", "enum": ["boda", "car"] },
+        "pickupAddress": { "type": "string" },
+        "destinationAddress": { "type": "string" },
+        "distanceKm": { "type": "number" },
+        "estimatedFareKes": { "type": "integer" },
+        "paymentMethod": { "type": "string", "enum": ["mpesa", "cash", "wallet"] },
+        "paymentStatus": { "type": "string", "enum": ["pending", "pending_verification", "verified", "cash_due"] },
+        "scheduledTime": { "type": "string" },
+        "status": { "type": "string", "enum": ["requested", "matched", "arrived", "in_progress", "completed", "cancelled"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["customerId", "customerName", "vehicleType", "pickupAddress", "destinationAddress", "distanceKm", "estimatedFareKes", "paymentMethod", "paymentStatus", "status", "createdAt", "updatedAt"]
+    },
+    "FoodOrder": {
+      "title": "FoodOrder",
+      "description": "Single-restaurant food delivery order (separate order per restaurant).",
+      "type": "object",
+      "properties": {
+        "customerId": { "type": "string" },
+        "customerName": { "type": "string" },
+        "merchantId": { "type": "string" },
+        "merchantName": { "type": "string" },
+        "merchantOwnerId": { "type": "string" },
+        "riderId": { "type": "string" },
+        "deliveryAddress": { "type": "string" },
+        "itemsSummary": { "type": "string" },
+        "specialInstructions": { "type": "string" },
+        "subtotalKes": { "type": "integer" },
+        "deliveryFeeKes": { "type": "integer" },
+        "totalKes": { "type": "integer" },
+        "paymentMethod": { "type": "string", "enum": ["mpesa", "cash", "card", "wallet"] },
+        "paymentStatus": { "type": "string", "enum": ["pending", "pending_verification", "verified", "cash_due"] },
+        "prepMinutes": { "type": "integer" },
+        "otpCode": { "type": "string" },
+        "status": { "type": "string", "enum": ["placed", "accepted", "preparing", "rider_assigned", "picked_up", "delivered", "rejected", "cancelled"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["customerId", "customerName", "merchantId", "merchantName", "merchantOwnerId", "deliveryAddress", "itemsSummary", "subtotalKes", "deliveryFeeKes", "totalKes", "paymentMethod", "paymentStatus", "otpCode", "status", "createdAt", "updatedAt"]
+    },
+    "GroceryOrder": {
+      "title": "GroceryOrder",
+      "description": "Supermarket or grocery store order.",
+      "type": "object",
+      "properties": {
+        "customerId": { "type": "string" },
+        "customerName": { "type": "string" },
+        "merchantId": { "type": "string" },
+        "merchantName": { "type": "string" },
+        "merchantOwnerId": { "type": "string" },
+        "riderId": { "type": "string" },
+        "deliveryAddress": { "type": "string" },
+        "itemsSummary": { "type": "string" },
+        "couponCode": { "type": "string" },
+        "discountKes": { "type": "integer" },
+        "totalKes": { "type": "integer" },
+        "paymentMethod": { "type": "string", "enum": ["mpesa", "cash", "card", "wallet"] },
+        "paymentStatus": { "type": "string", "enum": ["pending", "pending_verification", "verified", "cash_due"] },
+        "status": { "type": "string", "enum": ["placed", "packing", "rider_assigned", "out_for_delivery", "delivered", "cancelled"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["customerId", "customerName", "merchantId", "merchantName", "merchantOwnerId", "deliveryAddress", "itemsSummary", "totalKes", "paymentMethod", "paymentStatus", "status", "createdAt", "updatedAt"]
+    },
+    "ShoppingRequest": {
+      "title": "ShoppingRequest",
+      "description": "Personal shopper request with spending cap and substitution approval.",
+      "type": "object",
+      "properties": {
+        "customerId": { "type": "string" },
+        "customerName": { "type": "string" },
+        "shopperId": { "type": "string" },
+        "preferredStore": { "type": "string" },
+        "itemsList": { "type": "string" },
+        "preferredBrands": { "type": "string" },
+        "spendingLimitKes": { "type": "integer" },
+        "actualSpendKes": { "type": "integer" },
+        "budgetApprovalStatus": { "type": "string", "enum": ["within_limit", "approval_requested", "approved", "rejected"] },
+        "instructions": { "type": "string" },
+        "status": { "type": "string", "enum": ["open", "shopper_assigned", "shopping", "awaiting_approval", "delivering", "completed", "cancelled"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["customerId", "customerName", "preferredStore", "itemsList", "spendingLimitKes", "budgetApprovalStatus", "status", "createdAt", "updatedAt"]
+    },
+    "ParcelOrder": {
+      "title": "ParcelOrder",
+      "description": "On-demand boda boda parcel delivery order.",
+      "type": "object",
+      "properties": {
+        "customerId": { "type": "string" },
+        "senderName": { "type": "string" },
+        "recipientName": { "type": "string" },
+        "recipientPhone": { "type": "string" },
+        "pickupAddress": { "type": "string" },
+        "destinationAddress": { "type": "string" },
+        "parcelCategory": { "type": "string" },
+        "parcelDescription": { "type": "string" },
+        "weightKg": { "type": "number" },
+        "urgency": { "type": "string", "enum": ["standard", "express", "same_day", "scheduled"] },
+        "fragileOrOversized": { "type": "boolean" },
+        "estimatedFareKes": { "type": "integer" },
+        "paymentMethod": { "type": "string", "enum": ["mpesa", "cash", "wallet"] },
+        "paymentStatus": { "type": "string", "enum": ["pending", "pending_verification", "verified", "cash_due"] },
+        "riderId": { "type": "string" },
+        "deliveryOtp": { "type": "string" },
+        "status": { "type": "string", "enum": ["requested", "awaiting_approval", "assigned", "picked_up", "delivered", "cancelled"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["customerId", "senderName", "recipientName", "recipientPhone", "pickupAddress", "destinationAddress", "parcelCategory", "urgency", "estimatedFareKes", "paymentMethod", "paymentStatus", "deliveryOtp", "status", "createdAt", "updatedAt"]
+    },
+    "CourierShipment": {
+      "title": "CourierShipment",
+      "description": "SME and corporate multi-stop or recurring courier shipment.",
+      "type": "object",
+      "properties": {
+        "customerId": { "type": "string" },
+        "businessName": { "type": "string" },
+        "trackingNumber": { "type": "string" },
+        "serviceKind": { "type": "string", "enum": ["document", "small_parcel", "bulk_parcel", "b2b", "multi_stop", "recurring", "dedicated_rider"] },
+        "pickupLocation": { "type": "string" },
+        "stopsSummary": { "type": "string" },
+        "stopCount": { "type": "integer" },
+        "billingMode": { "type": "string", "enum": ["mpesa", "corporate_monthly_invoice"] },
+        "estimatedTotalKes": { "type": "integer" },
+        "riderId": { "type": "string" },
+        "recipientOtp": { "type": "string" },
+        "status": { "type": "string", "enum": ["booked", "assigned", "in_transit", "delivered", "cancelled"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["customerId", "businessName", "trackingNumber", "serviceKind", "pickupLocation", "stopsSummary", "stopCount", "billingMode", "estimatedTotalKes", "recipientOtp", "status", "createdAt", "updatedAt"]
+    },
+    "Wallet": {
+      "title": "Wallet",
+      "description": "Server-authoritative wallet balance ledger summary for customer or rider.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "balanceKes": { "type": "integer" },
+        "pendingPayoutKes": { "type": "integer" },
+        "loyaltyPoints": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "balanceKes", "pendingPayoutKes", "loyaltyPoints", "createdAt", "updatedAt"]
+    },
+    "PaymentRecord": {
+      "title": "PaymentRecord",
+      "description": "M-Pesa Daraja, Card, Cash, or Wallet payment verification record.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "orderId": { "type": "string" },
+        "serviceModule": { "type": "string" },
+        "method": { "type": "string", "enum": ["mpesa_stk", "card", "cash", "wallet"] },
+        "amountKes": { "type": "integer" },
+        "phoneNumber": { "type": "string" },
+        "mpesaReference": { "type": "string" },
+        "status": { "type": "string", "enum": ["initiated_awaiting_callback", "verified", "failed", "cash_pending_reconciliation", "refunded"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "orderId", "serviceModule", "method", "amountKes", "status", "createdAt", "updatedAt"]
+    },
+    "WithdrawalRequest": {
+      "title": "WithdrawalRequest",
+      "description": "Rider or merchant M-Pesa B2C payout request awaiting finance approval.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "requesterName": { "type": "string" },
+        "mpesaPhone": { "type": "string" },
+        "amountKes": { "type": "integer" },
+        "status": { "type": "string", "enum": ["pending", "approved", "disbursed", "rejected"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "requesterName", "mpesaPhone", "amountKes", "status", "createdAt", "updatedAt"]
+    },
+    "SupportTicket": {
+      "title": "SupportTicket",
+      "description": "Customer, rider, or merchant support ticket and dispute record.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "reporterName": { "type": "string" },
+        "category": { "type": "string" },
+        "relatedOrderId": { "type": "string" },
+        "description": { "type": "string" },
+        "aiSummary": { "type": "string" },
+        "status": { "type": "string", "enum": ["open", "in_review", "resolved", "escalated"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "reporterName", "category", "description", "status", "createdAt", "updatedAt"]
+    },
+    "AppNotification": {
+      "title": "AppNotification",
+      "description": "In-app notification history item.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "title": { "type": "string" },
+        "body": { "type": "string" },
+        "category": { "type": "string" },
+        "read": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "title", "body", "category", "read", "createdAt"]
+    },
+    "PricingRule": {
+      "title": "PricingRule",
+      "description": "Admin-configured pricing and commission parameters in KES.",
+      "type": "object",
+      "properties": {
+        "serviceType": { "type": "string" },
+        "baseFareKes": { "type": "integer" },
+        "perKmKes": { "type": "integer" },
+        "minimumFareKes": { "type": "integer" },
+        "peakMultiplier": { "type": "number" },
+        "platformCommissionPct": { "type": "number" },
+        "cancellationFeeKes": { "type": "integer" },
+        "updatedBy": { "type": "string" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["serviceType", "baseFareKes", "perKmKes", "minimumFareKes", "peakMultiplier", "platformCommissionPct", "cancellationFeeKes", "updatedAt"]
+    },
+    "Promotion": {
+      "title": "Promotion",
+      "description": "Promotional code and discount campaign.",
+      "type": "object",
+      "properties": {
+        "code": { "type": "string" },
+        "title": { "type": "string" },
+        "discountKes": { "type": "integer" },
+        "minOrderKes": { "type": "integer" },
+        "active": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["code", "title", "discountKes", "minOrderKes", "active", "createdAt"]
+    },
+    "AuditLog": {
+      "title": "AuditLog",
+      "description": "Immutable admin pricing, approval, and dispatch override audit entry.",
+      "type": "object",
+      "properties": {
+        "actorUid": { "type": "string" },
+        "actorEmail": { "type": "string" },
+        "action": { "type": "string" },
+        "targetPath": { "type": "string" },
+        "summary": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["actorUid", "action", "targetPath", "summary", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserAccount" },
+      "description": "User profiles and multi-role permissions"
+    },
+    "/rider_profiles/{riderId}": {
+      "schema": { "$ref": "#/entities/RiderProfile" },
+      "description": "Rider and driver onboarding and live status"
+    },
+    "/merchants/{merchantId}": {
+      "schema": { "$ref": "#/entities/Merchant" },
+      "description": "Verified restaurants, supermarkets, grocery stores, and pharmacies"
+    },
+    "/merchants/{merchantId}/products/{productId}": {
+      "schema": { "$ref": "#/entities/CatalogProduct" },
+      "description": "Merchant products and restaurant menus"
+    },
+    "/ride_requests/{rideId}": {
+      "schema": { "$ref": "#/entities/RideRequest" },
+      "description": "Boda boda and car ride-hailing trips"
+    },
+    "/food_orders/{orderId}": {
+      "schema": { "$ref": "#/entities/FoodOrder" },
+      "description": "Per-restaurant food delivery orders"
+    },
+    "/grocery_orders/{orderId}": {
+      "schema": { "$ref": "#/entities/GroceryOrder" },
+      "description": "Grocery and supermarket orders"
+    },
+    "/shopping_requests/{requestId}": {
+      "schema": { "$ref": "#/entities/ShoppingRequest" },
+      "description": "Personal shopper requests and budget approvals"
+    },
+    "/parcel_orders/{orderId}": {
+      "schema": { "$ref": "#/entities/ParcelOrder" },
+      "description": "On-demand motorcycle parcel deliveries"
+    },
+    "/courier_shipments/{shipmentId}": {
+      "schema": { "$ref": "#/entities/CourierShipment" },
+      "description": "Corporate and SME multi-stop courier shipments"
+    },
+    "/wallets/{userId}": {
+      "schema": { "$ref": "#/entities/Wallet" },
+      "description": "Server-authoritative customer and rider wallets"
+    },
+    "/payments/{paymentId}": {
+      "schema": { "$ref": "#/entities/PaymentRecord" },
+      "description": "M-Pesa Daraja, card, cash, and wallet payment records"
+    },
+    "/withdrawal_requests/{requestId}": {
+      "schema": { "$ref": "#/entities/WithdrawalRequest" },
+      "description": "Rider and merchant withdrawal requests"
+    },
+    "/support_tickets/{ticketId}": {
+      "schema": { "$ref": "#/entities/SupportTicket" },
+      "description": "Customer, rider, and merchant support tickets"
+    },
+    "/notifications/{notificationId}": {
+      "schema": { "$ref": "#/entities/AppNotification" },
+      "description": "User-scoped notification history"
+    },
+    "/pricing_rules/{ruleId}": {
+      "schema": { "$ref": "#/entities/PricingRule" },
+      "description": "Configurable KES pricing and commission rules"
+    },
+    "/promotions/{promoId}": {
+      "schema": { "$ref": "#/entities/Promotion" },
+      "description": "Promotional codes and campaigns"
+    },
+    "/audit_logs/{logId}": {
+      "schema": { "$ref": "#/entities/AuditLog" },
+      "description": "Immutable administrative audit logs"
+    }
+  }
+}
