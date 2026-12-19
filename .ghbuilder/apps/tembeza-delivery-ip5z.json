@@ -5,7 +5,7 @@
   "versionName": "1.0.0",
   "versionCode": 1,
   "minSdk": 24,
-  "source": "github",
+  "source": "zip",
   "repoConfigMode": "custom",
   "url": "",
   "html": "",
@@ -42,7 +42,7 @@
   "iconPadding": 0,
   "iconShape": "squircle",
   "isDraft": false,
-  "updatedAt": "2026-12-19T07:04:37.226Z",
+  "updatedAt": "2026-12-19T07:21:11.958Z",
   "repo": "erickagutu/Tembeza-Delivery",
   "branch": "main",
   "folder": "",
@@ -65,6 +65,6 @@
   "keyAlias": "",
   "hasSavedKey": true,
   "lastSyncedCommitSha": "1ffcf2110653ac17c43c2620a2654bb249d7d779",
-  "lastBuildId": "88e8ec67-018a-4984-acb5-40b786c5971d",
-  "runLabel": "com.ghbuilder.tembeza_delivery-v1-88e8ec"
+  "lastBuildId": "6988da23-bfd9-49a0-83eb-1cd9cd040c30",
+  "runLabel": "com.ghbuilder.tembeza_delivery-v1-6988da"
 }
