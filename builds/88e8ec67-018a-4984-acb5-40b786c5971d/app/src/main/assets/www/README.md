@@ -1,2 +1,0 @@
-# Tembeza Delivery
-Delivery App
